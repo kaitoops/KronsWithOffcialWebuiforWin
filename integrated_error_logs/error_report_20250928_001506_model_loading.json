@@ -1,0 +1,49 @@
+{
+  "session_id": "20250928_001506",
+  "error_timestamp": "2025-09-28T00:15:44.609138",
+  "event_type": "model_error",
+  "error_level": "error",
+  "component": "model_loading",
+  "error_type": "UnsupportedModel",
+  "error_message": "不支持的模型: ",
+  "error_traceback": null,
+  "request_data": {
+    "model_key": "",
+    "use_local": true
+  },
+  "system_info": {
+    "platform": "Windows-10-10.0.26100-SP0",
+    "python_version": "3.10.11",
+    "cpu_usage": 3.2,
+    "memory_usage": 21.5,
+    "disk_usage": 94.0,
+    "process_memory": 390.76171875
+  },
+  "suggestions": [
+    "检查模型文件是否完整",
+    "验证模型配置文件",
+    "重新下载模型文件",
+    "检查Python依赖包版本",
+    "查看详细错误日志",
+    "检查系统资源使用情况",
+    "重启应用程序",
+    "联系技术支持"
+  ],
+  "troubleshooting_guide": {
+    "immediate_actions": [
+      "检查错误日志文件",
+      "验证系统资源使用情况",
+      "重启相关服务"
+    ],
+    "diagnostic_steps": [
+      "运行诊断工具检查系统状态",
+      "验证配置文件完整性",
+      "测试基本功能"
+    ],
+    "recovery_procedures": [
+      "备份当前数据",
+      "尝试恢复默认配置",
+      "重新安装依赖包"
+    ]
+  }
+}

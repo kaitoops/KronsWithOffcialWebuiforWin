@@ -1,334 +1,311 @@
-<div align="center">
-  <h2><b>Kronos: A Foundation Model for the Language of Financial Markets </b></h2>
-</div>
+# Kronos With Official WebUI - 金融预测AI系统
 
+[English](#english) | [中文](#中文)
 
-<div align="center">
+---
 
-</a> 
-<a href="https://huggingface.co/NeoQuasar"> 
-<img src="https://img.shields.io/badge/🤗-Hugging_Face-yellow" alt="Hugging Face"> 
-</a> 
-<a href="https://shiyu-coder.github.io/Kronos-demo/"> <img src="https://img.shields.io/badge/🚀-Live_Demo-brightgreen" alt="Live Demo"> </a>
-<a href="https://github.com/shiyu-coder/Kronos/graphs/commit-activity"> 
-<img src="https://img.shields.io/github/last-commit/shiyu-coder/Kronos?color=blue" alt="Last Commit"> 
-</a> 
-<a href="https://github.com/shiyu-coder/Kronos/stargazers"> 
-<img src="https://img.shields.io/github/stars/shiyu-coder/Kronos?color=lightblue" alt="GitHub Stars"> 
-</a> 
-<a href="https://github.com/shiyu-coder/Kronos/network/members"> 
-<img src="https://img.shields.io/github/forks/shiyu-coder/Kronos?color=yellow" alt="GitHub Forks"> 
-</a> 
-<a href="./LICENSE"> 
-<img src="https://img.shields.io/github/license/shiyu-coder/Kronos?color=green" alt="License"> 
-</a>
+<a name="english"></a>
+## 🌟 Kronos With Official WebUI - Financial Prediction AI System
 
-</div>
+A comprehensive financial prediction system integrating Kronos AI models with official WebUI, featuring AKShare data integration, R language analysis, and robust error tracking.
 
-<div align="center">
-  <!-- Keep these links. Translations will automatically update with the README. -->
-  <a href="https://zdoc.app/de/shiyu-coder/Kronos">Deutsch</a> | 
-  <a href="https://zdoc.app/es/shiyu-coder/Kronos">Español</a> | 
-  <a href="https://zdoc.app/fr/shiyu-coder/Kronos">Français</a> | 
-  <a href="https://zdoc.app/ja/shiyu-coder/Kronos">日本語</a> | 
-  <a href="https://zdoc.app/ko/shiyu-coder/Kronos">한국어</a> | 
-  <a href="https://zdoc.app/pt/shiyu-coder/Kronos">Português</a> | 
-  <a href="https://zdoc.app/ru/shiyu-coder/Kronos">Русский</a> | 
-  <a href="https://zdoc.app/zh/shiyu-coder/Kronos">中文</a>
-</div>
+### 🚀 Features
 
-<p align="center">
+- **AI-Powered Financial Prediction**: Integration with Kronos AI models (mini, small, base)
+- **Multi-Data Source Support**: AKShare, ETF data, stock market data
+- **R Language Integration**: Advanced statistical analysis capabilities
+- **Real-time Error Tracking**: Comprehensive logging and monitoring system
+- **Multi-language Interface**: Full Chinese and English support
+- **Web-based Dashboard**: Modern, responsive web interface
 
-<img src="./figures/logo.png" width="100">
+### 📊 System Architecture
 
-</p>
-
-> Kronos is the **first open-source foundation model** for financial candlesticks (K-lines), 
-> trained on data from over **45 global exchanges**.
-
-
-</div>
-
-## 📰 News
-*   🚩 **[2025.08.17]** We have released the scripts for fine-tuning! Check them out to adapt Kronos to your own tasks.
-*   🚩 **[2025.08.02]** Our paper is now available on [arXiv](https://arxiv.org/abs/2508.02739)!
-
-<p align="center">
-
-## 📜 Introduction
-
-**Kronos** is a family of decoder-only foundation models, pre-trained specifically for the "language" of financial markets—K-line sequences. Unlike general-purpose TSFMs, Kronos is designed to handle the unique, high-noise characteristics of financial data. It leverages a novel two-stage framework: 
-1. A specialized tokenizer first quantizes continuous, multi-dimensional K-line data (OHLCV) into **hierarchical discrete tokens**. 
-2. A large, autoregressive Transformer is then pre-trained on these tokens, enabling it to serve as a unified model for diverse quantitative tasks.
-
-<p align="center">
-    <img src="figures/overview.png" alt="" align="center" width="700px" />
-</p>
-
-## ✨ Live Demo 
-We have set up a live demo to visualize Kronos's forecasting results. The webpage showcases a forecast for the **BTC/USDT** trading pair over the next 24 hours. 
-
-**👉 [Access the Live Demo Here](https://shiyu-coder.github.io/Kronos-demo/)** 
-
-## 📦 Model Zoo 
-We release a family of pre-trained models with varying capacities to suit different computational and application needs. All models are readily accessible from the Hugging Face Hub.
-
-| Model        | Tokenizer                                                                       | Context length | Params  | Open-source                                                               |
-|--------------|---------------------------------------------------------------------------------| -------------- | ------ |---------------------------------------------------------------------------|
-| Kronos-mini  | [Kronos-Tokenizer-2k](https://huggingface.co/NeoQuasar/Kronos-Tokenizer-2k)     | 2048           | 4.1M   | ✅ [NeoQuasar/Kronos-mini](https://huggingface.co/NeoQuasar/Kronos-mini)  |
-| Kronos-small | [Kronos-Tokenizer-base](https://huggingface.co/NeoQuasar/Kronos-Tokenizer-base) | 512            | 24.7M  | ✅ [NeoQuasar/Kronos-small](https://huggingface.co/NeoQuasar/Kronos-small) |
-| Kronos-base  | [Kronos-Tokenizer-base](https://huggingface.co/NeoQuasar/Kronos-Tokenizer-base) | 512            | 102.3M | ✅ [NeoQuasar/Kronos-base](https://huggingface.co/NeoQuasar/Kronos-base)   |
-| Kronos-large | [Kronos-Tokenizer-base](https://huggingface.co/NeoQuasar/Kronos-Tokenizer-base) | 512            | 499.2M | ❌                                                                         |
-
-
-## 🚀 Getting Started
-
-### Installation
-
-1. Install Python 3.10+, and then install the dependencies:
-
-```shell
-pip install -r requirements.txt
+```
+Kronos WebUI System
+├── Frontend (Web Interface)
+│   ├── Data Visualization
+│   ├── Model Prediction Interface
+│   └── Real-time Monitoring
+├── Backend (Python Flask)
+│   ├── Kronos Model Integration
+│   ├── AKShare Data Integration
+│   ├── R Language Bridge
+│   └── Error Tracking System
+└── Data Processing
+    ├── Real-time Data Fetching
+    ├── Data Validation
+    └── Prediction Results
 ```
 
-### 📈 Making Forecasts
+### 🛠️ Installation & Setup
 
-Forecasting with Kronos is straightforward using the `KronosPredictor` class. It handles data preprocessing, normalization, prediction, and inverse normalization, allowing you to get from raw data to forecasts in just a few lines of code.
+#### Prerequisites
+- Python 3.8+
+- R Language (for advanced analysis)
+- Git
 
-**Important Note**: The `max_context` for `Kronos-small` and `Kronos-base` is **512**. This is the maximum sequence length the model can process. For optimal performance, it is recommended that your input data length (i.e., `lookback`) does not exceed this limit. The `KronosPredictor` will automatically handle truncation for longer contexts.
+#### Quick Start
+```bash
+# Clone the repository
+git clone https://github.com/your-username/KronsWithOffcialWebuiforWin.git
+cd KronsWithOffcialWebuiforWin
 
-Here is a step-by-step guide to making your first forecast.
+# Install dependencies
+pip install -r setup/requirements.txt
 
-#### 1. Load the Tokenizer and Model
+# Start the WebUI server
+python integrated_webui.py
+```
 
-First, load a pre-trained Kronos model and its corresponding tokenizer from the Hugging Face Hub.
+#### Advanced Setup
+For full functionality including R integration:
+```bash
+# Run R setup scripts
+Rscript scripts/complete_akshare_setup.R
 
+# Configure environment
+./scripts/setup_r_environment.ps1
+```
+
+### 📁 Project Structure
+
+```
+KronsWithOffcialWebuiforWin/
+├── docs/                 # Documentation
+├── scripts/              # Scripts (R, PowerShell, Python)
+├── config/               # Configuration files
+├── tests/                # Test scripts
+├── utils/                # Utility tools
+├── setup/               # Setup and installation files
+├── data/                # Data files
+├── logs/                # Log files
+├── models/              # AI models
+└── webui/               # Web interface components
+```
+
+### 🔧 Usage
+
+#### Starting the WebUI
+```bash
+python integrated_webui.py
+```
+Access the interface at: `http://localhost:5000`
+
+#### Data Fetching
 ```python
-from model import Kronos, KronosTokenizer, KronosPredictor
-
-# Load from Hugging Face Hub
-tokenizer = KronosTokenizer.from_pretrained("NeoQuasar/Kronos-Tokenizer-base")
-model = Kronos.from_pretrained("NeoQuasar/Kronos-small")
+# Example: Fetch ETF data
+from scripts.download_etf_data import download_etf_data
+data = download_etf_data("588000", "2020-01-01", "2023-12-31")
 ```
 
-#### 2. Instantiate the Predictor
-
-Create an instance of `KronosPredictor`, passing the model, tokenizer, and desired device.
-
+#### Model Prediction
 ```python
-# Initialize the predictor
-predictor = KronosPredictor(model, tokenizer, device="cuda:0", max_context=512)
+# Example: Make predictions
+from model.kronos import KronosModel
+model = KronosModel("Kronos-mini")
+predictions = model.predict(stock_data)
 ```
 
-#### 3. Prepare Input Data
+### 📈 Features Overview
 
-The `predict` method requires three main inputs:
--   `df`: A pandas DataFrame containing the historical K-line data. It must include columns `['open', 'high', 'low', 'close']`. `volume` and `amount` are optional.
--   `x_timestamp`: A pandas Series of timestamps corresponding to the historical data in `df`.
--   `y_timestamp`: A pandas Series of timestamps for the future periods you want to predict.
+#### Core Features
+- **Real-time Data Integration**: Live market data from multiple sources
+- **AI Prediction Engine**: Kronos model integration for accurate predictions
+- **Multi-timeframe Analysis**: Support for various time periods
+- **Error Resilience**: Robust error handling and recovery
 
+#### Advanced Features
+- **R Language Bridge**: Statistical analysis and visualization
+- **Custom Model Training**: Fine-tuning capabilities
+- **Batch Processing**: Handle multiple predictions efficiently
+- **Export Functionality**: Results export in multiple formats
+
+### 🐛 Troubleshooting
+
+Common issues and solutions:
+
+#### Port Conflicts
+If port 5000 is occupied:
+```bash
+python integrated_webui.py --port 5001
+```
+
+#### Model Loading Issues
+Check model availability:
+```bash
+python utils/check_models.py
+```
+
+#### R Integration Problems
+Verify R installation:
+```bash
+Rscript scripts/test_r_installation.R
+```
+
+### 🤝 Contributing
+
+We welcome contributions! Please see our [Contributing Guidelines](docs/CONTRIBUTING.md) for details.
+
+### 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+### 📞 Support
+
+- **Documentation**: [docs/](docs/)
+- **Issues**: [GitHub Issues](https://github.com/your-username/KronsWithOffcialWebuiforWin/issues)
+- **Email**: your-email@example.com
+
+---
+
+<a name="中文"></a>
+## 🌟 Kronos With Official WebUI - 金融预测AI系统
+
+一个集成了Kronos AI模型与官方WebUI的综合性金融预测系统，具有AKShare数据集成、R语言分析和强大的错误追踪功能。
+
+### 🚀 功能特性
+
+- **AI驱动的金融预测**: 集成Kronos AI模型（mini、small、base版本）
+- **多数据源支持**: AKShare、ETF数据、股票市场数据
+- **R语言集成**: 高级统计分析能力
+- **实时错误追踪**: 全面的日志记录和监控系统
+- **多语言界面**: 完整的中英文支持
+- **基于Web的仪表板**: 现代化、响应式的Web界面
+
+### 📊 系统架构
+
+```
+Kronos WebUI 系统
+├── 前端（Web界面）
+│   ├── 数据可视化
+│   ├── 模型预测界面
+│   └── 实时监控
+├── 后端（Python Flask）
+│   ├── Kronos模型集成
+│   ├── AKShare数据集成
+│   ├── R语言桥接
+│   └── 错误追踪系统
+└── 数据处理
+    ├── 实时数据获取
+    ├── 数据验证
+    └── 预测结果处理
+```
+
+### 🛠️ 安装与设置
+
+#### 系统要求
+- Python 3.8+
+- R语言（用于高级分析）
+- Git
+
+#### 快速开始
+```bash
+# 克隆仓库
+git clone https://github.com/your-username/KronsWithOffcialWebuiforWin.git
+cd KronsWithOffcialWebuiforWin
+
+# 安装依赖
+pip install -r setup/requirements.txt
+
+# 启动WebUI服务器
+python integrated_webui.py
+```
+
+#### 高级设置
+如需完整功能（包括R集成）：
+```bash
+# 运行R设置脚本
+Rscript scripts/complete_akshare_setup.R
+
+# 配置环境
+./scripts/setup_r_environment.ps1
+```
+
+### 📁 项目结构
+
+```
+KronsWithOffcialWebuiforWin/
+├── docs/                 # 文档
+├── scripts/              # 脚本（R、PowerShell、Python）
+├── config/               # 配置文件
+├── tests/                # 测试脚本
+├── utils/                # 工具文件
+├── setup/               # 安装和设置文件
+├── data/                # 数据文件
+├── logs/                # 日志文件
+├── models/              # AI模型
+└── webui/               # Web界面组件
+```
+
+### 🔧 使用方法
+
+#### 启动WebUI
+```bash
+python integrated_webui.py
+```
+访问界面：`http://localhost:5000`
+
+#### 数据获取
 ```python
-import pandas as pd
-
-# Load your data
-df = pd.read_csv("./data/XSHG_5min_600977.csv")
-df['timestamps'] = pd.to_datetime(df['timestamps'])
-
-# Define context window and prediction length
-lookback = 400
-pred_len = 120
-
-# Prepare inputs for the predictor
-x_df = df.loc[:lookback-1, ['open', 'high', 'low', 'close', 'volume', 'amount']]
-x_timestamp = df.loc[:lookback-1, 'timestamps']
-y_timestamp = df.loc[lookback:lookback+pred_len-1, 'timestamps']
+# 示例：获取ETF数据
+from scripts.download_etf_data import download_etf_data
+data = download_etf_data("588000", "2020-01-01", "2023-12-31")
 ```
 
-#### 4. Generate Forecasts
-
-Call the `predict` method to generate forecasts. You can control the sampling process with parameters like `T`, `top_p`, and `sample_count` for probabilistic forecasting.
-
+#### 模型预测
 ```python
-# Generate predictions
-pred_df = predictor.predict(
-    df=x_df,
-    x_timestamp=x_timestamp,
-    y_timestamp=y_timestamp,
-    pred_len=pred_len,
-    T=1.0,          # Temperature for sampling
-    top_p=0.9,      # Nucleus sampling probability
-    sample_count=1  # Number of forecast paths to generate and average
-)
-
-print("Forecasted Data Head:")
-print(pred_df.head())
+# 示例：进行预测
+from model.kronos import KronosModel
+model = KronosModel("Kronos-mini")
+predictions = model.predict(stock_data)
 ```
 
-The `predict` method returns a pandas DataFrame containing the forecasted values for `open`, `high`, `low`, `close`, `volume`, and `amount`, indexed by the `y_timestamp` you provided.
+### 📈 功能概述
 
-For efficient processing of multiple time series, Kronos provides a `predict_batch` method that enables parallel prediction on multiple datasets simultaneously. This is particularly useful when you need to forecast multiple assets or time periods at once.
+#### 核心功能
+- **实时数据集成**: 来自多个数据源的实时市场数据
+- **AI预测引擎**: Kronos模型集成，提供准确预测
+- **多时间框架分析**: 支持多种时间周期
+- **错误恢复能力**: 强大的错误处理和恢复机制
 
-```python
-# Prepare multiple datasets for batch prediction
-df_list = [df1, df2, df3]  # List of DataFrames
-x_timestamp_list = [x_ts1, x_ts2, x_ts3]  # List of historical timestamps
-y_timestamp_list = [y_ts1, y_ts2, y_ts3]  # List of future timestamps
+#### 高级功能
+- **R语言桥接**: 统计分析和可视化
+- **自定义模型训练**: 微调能力
+- **批量处理**: 高效处理多个预测任务
+- **导出功能**: 多种格式的结果导出
 
-# Generate batch predictions
-pred_df_list = predictor.predict_batch(
-    df_list=df_list,
-    x_timestamp_list=x_timestamp_list,
-    y_timestamp_list=y_timestamp_list,
-    pred_len=pred_len,
-    T=1.0,
-    top_p=0.9,
-    sample_count=1,
-    verbose=True
-)
+### 🐛 故障排除
 
-# pred_df_list contains prediction results in the same order as input
-for i, pred_df in enumerate(pred_df_list):
-    print(f"Predictions for series {i}:")
-    print(pred_df.head())
+常见问题及解决方案：
+
+#### 端口冲突
+如果端口5000被占用：
+```bash
+python integrated_webui.py --port 5001
 ```
 
-**Important Requirements for Batch Prediction:**
-- All series must have the same historical length (lookback window)
-- All series must have the same prediction length (`pred_len`)
-- Each DataFrame must contain the required columns: `['open', 'high', 'low', 'close']`
-- `volume` and `amount` columns are optional and will be filled with zeros if missing
-
-The `predict_batch` method leverages GPU parallelism for efficient processing and automatically handles normalization and denormalization for each series independently.
-
-#### 5. Example and Visualization
-
-For a complete, runnable script that includes data loading, prediction, and plotting, please see [`examples/prediction_example.py`](examples/prediction_example.py).
-
-Running this script will generate a plot comparing the ground truth data against the model's forecast, similar to the one shown below:
-
-<p align="center">
-    <img src="figures/prediction_example.png" alt="Forecast Example" align="center" width="600px" />
-</p>
-
-Additionally, we provide a script that makes predictions without Volume and Amount data, which can be found in [`examples/prediction_wo_vol_example.py`](examples/prediction_wo_vol_example.py).
-
-
-## 🔧 Finetuning on Your Own Data (A-Share Market Example)
-
-We provide a complete pipeline for finetuning Kronos on your own datasets. As an example, we demonstrate how to use [Qlib](https://github.com/microsoft/qlib) to prepare data from the Chinese A-share market and conduct a simple backtest.
-
-> **Disclaimer:** This pipeline is intended as a demonstration to illustrate the finetuning process. It is a simplified example and not a production-ready quantitative trading system. A robust quantitative strategy requires more sophisticated techniques, such as portfolio optimization and risk factor neutralization, to achieve stable alpha.
-
-The finetuning process is divided into four main steps:
-
-1.  **Configuration**: Set up paths and hyperparameters.
-2.  **Data Preparation**: Process and split your data using Qlib.
-3.  **Model Finetuning**: Finetune the Tokenizer and the Predictor models.
-4.  **Backtesting**: Evaluate the finetuned model's performance.
-
-### Prerequisites
-
-1.  First, ensure you have all dependencies from `requirements.txt` installed.
-2.  This pipeline relies on `qlib`. Please install it:
-    ```shell
-      pip install pyqlib
-    ```
-3.  You will need to prepare your Qlib data. Follow the [official Qlib guide](https://github.com/microsoft/qlib) to download and set up your data locally. The example scripts assume you are using daily frequency data.
-
-### Step 1: Configure Your Experiment
-
-All settings for data, training, and model paths are centralized in `finetune/config.py`. Before running any scripts, please **modify the following paths** according to your environment:
-
-*   `qlib_data_path`: Path to your local Qlib data directory.
-*   `dataset_path`: Directory where the processed train/validation/test pickle files will be saved.
-*   `save_path`: Base directory for saving model checkpoints.
-*   `backtest_result_path`: Directory for saving backtesting results.
-*   `pretrained_tokenizer_path` and `pretrained_predictor_path`: Paths to the pre-trained models you want to start from (can be local paths or Hugging Face model names).
-
-You can also adjust other parameters like `instrument`, `train_time_range`, `epochs`, and `batch_size` to fit your specific task. If you don't use [Comet.ml](https://www.comet.com/), set `use_comet = False`.
-
-### Step 2: Prepare the Dataset
-
-Run the data preprocessing script. This script will load raw market data from your Qlib directory, process it, split it into training, validation, and test sets, and save them as pickle files.
-
-```shell
-python finetune/qlib_data_preprocess.py
+#### 模型加载问题
+检查模型可用性：
+```bash
+python utils/check_models.py
 ```
 
-After running, you will find `train_data.pkl`, `val_data.pkl`, and `test_data.pkl` in the directory specified by `dataset_path` in your config.
-
-### Step 3: Run the Finetuning
-
-The finetuning process consists of two stages: finetuning the tokenizer and then the predictor. Both training scripts are designed for multi-GPU training using `torchrun`.
-
-#### 3.1 Finetune the Tokenizer
-
-This step adjusts the tokenizer to the data distribution of your specific domain.
-
-```shell
-# Replace NUM_GPUS with the number of GPUs you want to use (e.g., 2)
-torchrun --standalone --nproc_per_node=NUM_GPUS finetune/train_tokenizer.py
+#### R集成问题
+验证R安装：
+```bash
+Rscript scripts/test_r_installation.R
 ```
 
-The best tokenizer checkpoint will be saved to the path configured in `config.py` (derived from `save_path` and `tokenizer_save_folder_name`).
+### 🤝 贡献指南
 
-#### 3.2 Finetune the Predictor
+我们欢迎贡献！请查看[贡献指南](docs/CONTRIBUTING.md)了解详情。
 
-This step finetunes the main Kronos model for the forecasting task.
+### 📄 许可证
 
-```shell
-# Replace NUM_GPUS with the number of GPUs you want to use (e.g., 2)
-torchrun --standalone --nproc_per_node=NUM_GPUS finetune/train_predictor.py
-```
+本项目采用MIT许可证 - 详见[LICENSE](LICENSE)文件。
 
-The best predictor checkpoint will be saved to the path configured in `config.py`.
+### 📞 支持
 
-### Step 4: Evaluate with Backtesting
-
-Finally, run the backtesting script to evaluate your finetuned model. This script loads the models, performs inference on the test set, generates prediction signals (e.g., forecasted price change), and runs a simple top-K strategy backtest.
-
-```shell
-# Specify the GPU for inference
-python finetune/qlib_test.py --device cuda:0
-```
-
-The script will output a detailed performance analysis in your console and generate a plot showing the cumulative return curves of your strategy against the benchmark, similar to the one below:
-
-<p align="center">
-    <img src="figures/backtest_result_example.png" alt="Backtest Example" align="center" width="700px" />
-</p>
-
-### 💡 From Demo to Production: Important Considerations
-
-*   **Raw Signals vs. Pure Alpha**: The signals generated by the model in this demo are raw predictions. In a real-world quantitative workflow, these signals would typically be fed into a portfolio optimization model. This model would apply constraints to neutralize exposure to common risk factors (e.g., market beta, style factors like size and value), thereby isolating the **"pure alpha"** and improving the strategy's robustness.
-*   **Data Handling**: The provided `QlibDataset` is an example. For different data sources or formats, you will need to adapt the data loading and preprocessing logic.
-*   **Strategy and Backtesting Complexity**: The simple top-K strategy used here is a basic starting point. Production-level strategies often incorporate more complex logic for portfolio construction, dynamic position sizing, and risk management (e.g., stop-loss/take-profit rules). Furthermore, a high-fidelity backtest should meticulously model transaction costs, slippage, and market impact to provide a more accurate estimate of real-world performance.
-
-> **📝 AI-Generated Comments**: Please note that many of the code comments within the `finetune/` directory were generated by an AI assistant (Gemini 2.5 Pro) for explanatory purposes. While they aim to be helpful, they may contain inaccuracies. We recommend treating the code itself as the definitive source of logic.
-
-## 📖 Citation
-
-If you use Kronos in your research, we would appreciate a citation to our [paper](https://arxiv.org/abs/2508.02739):
-
-```
-@misc{shi2025kronos,
-      title={Kronos: A Foundation Model for the Language of Financial Markets}, 
-      author={Yu Shi and Zongliang Fu and Shuo Chen and Bohan Zhao and Wei Xu and Changshui Zhang and Jian Li},
-      year={2025},
-      eprint={2508.02739},
-      archivePrefix={arXiv},
-      primaryClass={q-fin.ST},
-      url={https://arxiv.org/abs/2508.02739}, 
-}
-```
-
-## 📜 License 
-This project is licensed under the [MIT License](./LICENSE).
-
-
-
-
-
-
-
-
+- **文档**: [docs/](docs/)
+- **问题反馈**: [GitHub Issues](https://github.com/your-username/KronsWithOffcialWebuiforWin/issues)
+- **邮箱**: your-email@example.com

@@ -1,0 +1,5 @@
+﻿cat("=== R璇█娴嬭瘯 ===\n")
+cat("R鐗堟湰淇℃伅:\n")
+print(R.version)
+cat("宸ヤ綔鐩綍:", getwd(), "\n")
+cat("鉁?R璇█鐜姝ｅ父!\n")

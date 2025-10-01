@@ -1,0 +1,30 @@
+{
+  "session_id": "20250927_031550",
+  "error_timestamp": "2025-09-27T03:17:33.622817",
+  "model_key": "kronos-base",
+  "model_id": "NeoQuasar/Kronos-base",
+  "tokenizer_id": "NeoQuasar/Kronos-Tokenizer-base",
+  "device": "cuda",
+  "use_local": true,
+  "error_type": "TypeError",
+  "error_message": "track_model_loading() takes from 1 to 2 positional arguments but 3 were given",
+  "error_traceback": "Traceback (most recent call last):\n  File \"g:\\GitHubcodecollection\\kronosWithOfficalWebui\\webui\\app_with_tracker.py\", line 261, in load_model\n    track_model_loading(\"success\", model_key, success_msg,\nTypeError: track_model_loading() takes from 1 to 2 positional arguments but 3 were given\n",
+  "system_info": {
+    "platform": "Windows-10-10.0.26100-SP0",
+    "python_version": "3.10.11",
+    "cpu_count": 16,
+    "memory_total_gb": 47.842247009277344,
+    "memory_available_gb": 34.21291732788086,
+    "disk_usage": {
+      "total_gb": 1855.4687461853027,
+      "free_gb": 993.9924125671387,
+      "percent": 46.4
+    }
+  },
+  "troubleshooting_suggestions": [
+    "检查网络连接（在线模型）",
+    "查看详细错误日志获取更多信息",
+    "尝试使用不同的模型版本",
+    "联系技术支持获取帮助"
+  ]
+}

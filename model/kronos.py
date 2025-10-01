@@ -3,6 +3,7 @@ import pandas as pd
 import torch
 from huggingface_hub import PyTorchModelHubMixin
 import sys
+from typing import Optional, Dict, Union
 
 from tqdm import trange
 
@@ -36,6 +37,119 @@ class KronosTokenizer(nn.Module, PyTorchModelHubMixin):
            group_size (int): Group size parameter for BSQuantizer.
 
     """
+
+    @classmethod
+    def _from_pretrained(
+        cls,
+        *,
+        model_id: str,
+        revision: Optional[str] = None,
+        cache_dir: Optional[str] = None,
+        force_download: bool = False,
+        proxies: Optional[Dict] = None,
+        resume_download: bool = False,
+        local_files_only: bool = False,
+        token: Optional[Union[str, bool]] = None,
+        map_location: str = "cpu",
+        strict: bool = False,
+        **model_kwargs,
+    ):
+        """Load the model from a local directory or the HuggingFace Hub."""
+        import json
+        import os
+        
+        # 检查是否是本地路径
+        if os.path.isdir(model_id):
+            config_path = os.path.join(model_id, "config.json")
+            if os.path.exists(config_path):
+                with open(config_path, "r") as f:
+                    config = json.load(f)
+                # 使用配置参数创建实例
+                return cls(**config)
+            else:
+                raise FileNotFoundError(f"Config file not found at {config_path}")
+        else:
+            # 对于HuggingFace Hub，我们需要提供默认配置参数
+            # 根据不同的模型ID提供相应的默认配置
+            if "Kronos-Tokenizer" in model_id or "tokenizer" in model_id.lower():
+                # KronosTokenizer的默认配置
+                default_config = {
+                    "d_in": 6,
+                    "d_model": 256,
+                    "n_heads": 4,
+                    "ff_dim": 512,
+                    "n_enc_layers": 4,
+                    "n_dec_layers": 4,
+                    "ffn_dropout_p": 0.0,
+                    "attn_dropout_p": 0.0,
+                    "resid_dropout_p": 0.0,
+                    "s1_bits": 10,
+                    "s2_bits": 10,
+                    "beta": 0.05,
+                    "gamma0": 1.0,
+                    "gamma": 1.1,
+                    "zeta": 0.05,
+                    "group_size": 4
+                }
+                
+                # 过滤出KronosTokenizer需要的参数
+                tokenizer_kwargs = {}
+                for key in ["d_in", "d_model", "n_heads", "ff_dim", "n_enc_layers", "n_dec_layers", 
+                           "ffn_dropout_p", "attn_dropout_p", "resid_dropout_p", "s1_bits", "s2_bits", 
+                           "beta", "gamma0", "gamma", "zeta", "group_size"]:
+                    if key in model_kwargs:
+                        tokenizer_kwargs[key] = model_kwargs[key]
+                
+                # 合并默认配置和传入的参数
+                config = {**default_config, **tokenizer_kwargs}
+                
+                # 使用父类的默认实现，但提供配置参数
+                return super()._from_pretrained(
+                    model_id=model_id,
+                    revision=revision,
+                    cache_dir=cache_dir,
+                    force_download=force_download,
+                    proxies=proxies,
+                    resume_download=resume_download,
+                    local_files_only=local_files_only,
+                    token=token,
+                    map_location=map_location,
+                    strict=strict,
+                    **config,
+                )
+            else:
+                # Kronos模型的默认配置
+                default_config = {
+                    "s1_bits": 10,
+                    "s2_bits": 10,
+                    "n_layers": 8,
+                    "d_model": 512,
+                    "n_heads": 8,
+                    "ff_dim": 1024,
+                    "ffn_dropout_p": 0.25,
+                    "attn_dropout_p": 0.1,
+                    "resid_dropout_p": 0.25,
+                    "token_dropout_p": 0.1,
+                    "learn_te": True
+                }
+                
+                # 合并默认配置和传入的参数
+                config = {**default_config, **model_kwargs}
+                
+                # 使用父类的默认实现，但提供配置参数
+                return super()._from_pretrained(
+                    model_id=model_id,
+                    revision=revision,
+                    cache_dir=cache_dir,
+                    force_download=force_download,
+                    proxies=proxies,
+                    resume_download=resume_download,
+                    local_files_only=local_files_only,
+                    token=token,
+                    map_location=map_location,
+                    strict=strict,
+                    **config,
+                )
 
     def __init__(self, d_in, d_model, n_heads, ff_dim, n_enc_layers, n_dec_layers, ffn_dropout_p, attn_dropout_p, resid_dropout_p, s1_bits, s2_bits, beta, gamma0, gamma, zeta, group_size):
 
@@ -194,6 +308,126 @@ class Kronos(nn.Module, PyTorchModelHubMixin):
         token_dropout_p (float): Dropout probability for token embeddings.
         learn_te (bool): Whether to use learnable temporal embeddings.
     """
+
+    @classmethod
+    def _from_pretrained(
+        cls,
+        *,
+        model_id: str,
+        revision: Optional[str] = None,
+        cache_dir: Optional[str] = None,
+        force_download: bool = False,
+        proxies: Optional[Dict] = None,
+        resume_download: bool = False,
+        local_files_only: bool = False,
+        token: Optional[Union[str, bool]] = None,
+        map_location: str = "cpu",
+        strict: bool = False,
+        **model_kwargs,
+    ):
+        """Load the model from a local directory or the HuggingFace Hub."""
+        import json
+        import os
+        
+        # 检查是否是本地路径
+        if os.path.isdir(model_id):
+            config_path = os.path.join(model_id, "config.json")
+            if os.path.exists(config_path):
+                with open(config_path, "r") as f:
+                    config = json.load(f)
+                # 使用配置参数创建实例
+                return cls(**config)
+            else:
+                raise FileNotFoundError(f"Config file not found at {config_path}")
+        else:
+            # 对于HuggingFace Hub，我们需要提供默认配置参数
+            # 根据不同的模型ID提供相应的默认配置
+            if "Kronos-Tokenizer" in model_id or "tokenizer" in model_id.lower():
+                # KronosTokenizer的默认配置
+                default_config = {
+                    "d_in": 6,
+                    "d_model": 256,
+                    "n_heads": 4,
+                    "ff_dim": 512,
+                    "n_enc_layers": 4,
+                    "n_dec_layers": 4,
+                    "ffn_dropout_p": 0.0,
+                    "attn_dropout_p": 0.0,
+                    "resid_dropout_p": 0.0,
+                    "s1_bits": 10,
+                    "s2_bits": 10,
+                    "beta": 0.05,
+                    "gamma0": 1.0,
+                    "gamma": 1.1,
+                    "zeta": 0.05,
+                    "group_size": 4
+                }
+                
+                # 过滤出KronosTokenizer需要的参数
+                tokenizer_kwargs = {}
+                for key in ["d_in", "d_model", "n_heads", "ff_dim", "n_enc_layers", "n_dec_layers", 
+                           "ffn_dropout_p", "attn_dropout_p", "resid_dropout_p", "s1_bits", "s2_bits", 
+                           "beta", "gamma0", "gamma", "zeta", "group_size"]:
+                    if key in model_kwargs:
+                        tokenizer_kwargs[key] = model_kwargs[key]
+                
+                # 合并默认配置和传入的参数
+                config = {**default_config, **tokenizer_kwargs}
+                
+                # 使用父类的默认实现，但提供配置参数
+                return super()._from_pretrained(
+                    model_id=model_id,
+                    revision=revision,
+                    cache_dir=cache_dir,
+                    force_download=force_download,
+                    proxies=proxies,
+                    resume_download=resume_download,
+                    local_files_only=local_files_only,
+                    token=token,
+                    map_location=map_location,
+                    strict=strict,
+                    **config,
+                )
+            else:
+                # Kronos模型的默认配置
+                default_config = {
+                    "s1_bits": 10,
+                    "s2_bits": 10,
+                    "n_layers": 8,
+                    "d_model": 512,
+                    "n_heads": 8,
+                    "ff_dim": 1024,
+                    "ffn_dropout_p": 0.25,
+                    "attn_dropout_p": 0.1,
+                    "resid_dropout_p": 0.25,
+                    "token_dropout_p": 0.1,
+                    "learn_te": True
+                }
+                
+                # 过滤出Kronos模型需要的参数
+                kronos_kwargs = {}
+                for key in ["s1_bits", "s2_bits", "n_layers", "d_model", "n_heads", "ff_dim", 
+                           "ffn_dropout_p", "attn_dropout_p", "resid_dropout_p", "token_dropout_p", "learn_te"]:
+                    if key in model_kwargs:
+                        kronos_kwargs[key] = model_kwargs[key]
+                
+                # 合并默认配置和传入的参数
+                config = {**default_config, **kronos_kwargs}
+                
+                # 使用父类的默认实现，但提供配置参数
+                return super()._from_pretrained(
+                    model_id=model_id,
+                    revision=revision,
+                    cache_dir=cache_dir,
+                    force_download=force_download,
+                    proxies=proxies,
+                    resume_download=resume_download,
+                    local_files_only=local_files_only,
+                    token=token,
+                    map_location=map_location,
+                    strict=strict,
+                    **config,
+                )
 
     def __init__(self, s1_bits, s2_bits, n_layers, d_model, n_heads, ff_dim, ffn_dropout_p, attn_dropout_p, resid_dropout_p, token_dropout_p, learn_te):
         super().__init__()
@@ -445,11 +679,17 @@ def auto_regressive_inference(tokenizer, model, x, x_stamp, y_stamp, max_context
 
 def calc_time_stamps(x_timestamp):
     time_df = pd.DataFrame()
-    time_df['minute'] = x_timestamp.dt.minute
-    time_df['hour'] = x_timestamp.dt.hour
-    time_df['weekday'] = x_timestamp.dt.weekday
-    time_df['day'] = x_timestamp.dt.day
-    time_df['month'] = x_timestamp.dt.month
+    # Convert DatetimeIndex to Series to access .dt attributes
+    if isinstance(x_timestamp, pd.DatetimeIndex):
+        x_timestamp_series = pd.Series(x_timestamp)
+    else:
+        x_timestamp_series = x_timestamp
+    
+    time_df['minute'] = x_timestamp_series.dt.minute
+    time_df['hour'] = x_timestamp_series.dt.hour
+    time_df['weekday'] = x_timestamp_series.dt.weekday
+    time_df['day'] = x_timestamp_series.dt.day
+    time_df['month'] = x_timestamp_series.dt.month
     return time_df
 
 

@@ -1,0 +1,53 @@
+{
+  "total_attempts": 168,
+  "successful_loads": 25,
+  "failed_loads": 2,
+  "error_types": {
+    "TypeError": 2
+  },
+  "model_stats": {
+    "tracker_started": {
+      "attempts": 18,
+      "successes": 0,
+      "failures": 0
+    },
+    "system": {
+      "attempts": 45,
+      "successes": 0,
+      "failures": 1
+    },
+    "unknown": {
+      "attempts": 26,
+      "successes": 13,
+      "failures": 0
+    },
+    "kronos-base": {
+      "attempts": 66,
+      "successes": 10,
+      "failures": 1
+    },
+    "kronos-small": {
+      "attempts": 12,
+      "successes": 2,
+      "failures": 0
+    },
+    "test-model": {
+      "attempts": 1,
+      "successes": 0,
+      "failures": 0
+    }
+  },
+  "device_stats": {
+    "cpu": {
+      "attempts": 167,
+      "successes": 25,
+      "failures": 1
+    },
+    "cuda": {
+      "attempts": 1,
+      "successes": 0,
+      "failures": 1
+    }
+  },
+  "average_load_time_ms": 893.3133027454948
+}

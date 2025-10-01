@@ -116,6 +116,21 @@
             margin-top: 5px;
         }
 
+        /* Device info styles */
+        .device-info {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 5px;
+        }
+
+        .device-status {
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 14px;
+        }
+
         .btn {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
@@ -458,15 +473,13 @@
                     <small class="form-text">Select the Kronos model to use</small>
                 </div>
 
-                <!-- Device Selection -->
+                <!-- Device Selection (Auto-detected) -->
                 <div class="form-group">
-                    <label for="device-select">Select Device:</label>
-                    <select id="device-select">
-                        <option value="cpu">CPU</option>
-                        <option value="cuda">CUDA (NVIDIA GPU)</option>
-                        <option value="mps">MPS (Apple Silicon)</option>
-                    </select>
-                    <small class="form-text">Select the device to run the model on</small>
+                    <label>Device:</label>
+                    <div id="device-info" class="device-info">
+                        <span class="device-status" id="device-status">Auto-detecting...</span>
+                    </div>
+                    <small class="form-text">Device automatically selected based on availability</small>
                 </div>
 
                 <!-- Model Status -->
@@ -655,6 +668,9 @@
             // Load data file list
             await loadDataFiles();
             
+            // Detect and display device information
+            await detectDevice();
+            
             // Set up event listeners
             setupEventListeners();
             
@@ -698,7 +714,6 @@
         // Load model
         async function loadModel() {
             const modelKey = document.getElementById('model-select').value;
-            const device = document.getElementById('device-select').value;
             
             if (!modelKey) {
                 showStatus('error', 'Please select a model to load');
@@ -710,8 +725,7 @@
                 document.getElementById('load-model-btn').disabled = true;
                 
                 const response = await axios.post('/api/load-model', {
-                    model_key: modelKey,
-                    device: device
+                    model_key: modelKey
                 });
                 
                 if (response.data.success) {
@@ -732,6 +746,29 @@
             }
         }
 
+        // Detect and display device information
+        async function detectDevice() {
+            try {
+                const response = await axios.get('/api/model-status');
+                const status = response.data;
+                
+                let deviceInfo = 'Auto-detecting...';
+                if (status.loaded) {
+                    deviceInfo = `Using: ${status.device}`;
+                } else if (status.available) {
+                    deviceInfo = 'GPU available (will use GPU if model loaded)';
+                } else {
+                    deviceInfo = 'CPU (GPU not detected)';
+                }
+                
+                document.getElementById('device-status').textContent = deviceInfo;
+                console.log('🔍 Device detection:', deviceInfo);
+            } catch (error) {
+                console.error('❌ Failed to detect device:', error);
+                document.getElementById('device-status').textContent = 'Error detecting device';
+            }
+        }
+
         // Update model status
         async function updateModelStatus() {
             try {
@@ -739,7 +776,9 @@
                 const status = response.data;
                 
                 if (status.loaded) {
-                    showStatus('success', `Model loaded: ${status.current_model.name} on ${status.current_model.device}`);
+                    showStatus('success', `Model loaded: ${status.model_name} on ${status.device}`);
+                    // Update device info when model is loaded
+                    document.getElementById('device-status').textContent = `Using: ${status.device}`;
                 } else if (status.available) {
                     showStatus('info', 'Model available but not loaded');
                 } else {

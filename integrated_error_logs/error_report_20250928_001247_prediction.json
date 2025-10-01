@@ -1,0 +1,69 @@
+{
+  "session_id": "20250928_001247",
+  "error_timestamp": "2025-09-28T00:14:07.294231",
+  "event_type": "prediction_error",
+  "error_level": "error",
+  "component": "prediction",
+  "error_type": "PredictionExecutionError",
+  "error_message": "预测失败: 'DatetimeIndex' object has no attribute 'dt'",
+  "error_traceback": null,
+  "request_data": {
+    "model_key": "unknown",
+    "input_data": {
+      "file_path": "G:\\GitHubcodecollection\\kronosWithOfficalWebui\\data\\588000_sample_20250920_20250927.csv",
+      "lookback": 100,
+      "pred_len": 30,
+      "T": 1,
+      "top_p": 0.9,
+      "top_k": 0,
+      "sample_count": 1,
+      "verbose": true
+    },
+    "prediction_params": {
+      "lookback": 100,
+      "pred_len": 30,
+      "T": 1,
+      "top_p": 0.9,
+      "top_k": 0,
+      "sample_count": 1,
+      "verbose": true,
+      "start_date": null,
+      "prediction_type": "close"
+    }
+  },
+  "system_info": {
+    "platform": "Windows-10-10.0.26100-SP0",
+    "python_version": "3.10.11",
+    "cpu_usage": 33.3,
+    "memory_usage": 22.3,
+    "disk_usage": 94.0,
+    "process_memory": 895.3671875
+  },
+  "suggestions": [
+    "检查输入数据格式",
+    "验证模型是否已加载",
+    "检查预测参数设置",
+    "尝试使用不同的模型",
+    "查看详细错误日志",
+    "检查系统资源使用情况",
+    "重启应用程序",
+    "联系技术支持"
+  ],
+  "troubleshooting_guide": {
+    "immediate_actions": [
+      "检查错误日志文件",
+      "验证系统资源使用情况",
+      "重启相关服务"
+    ],
+    "diagnostic_steps": [
+      "运行诊断工具检查系统状态",
+      "验证配置文件完整性",
+      "测试基本功能"
+    ],
+    "recovery_procedures": [
+      "备份当前数据",
+      "尝试恢复默认配置",
+      "重新安装依赖包"
+    ]
+  }
+}

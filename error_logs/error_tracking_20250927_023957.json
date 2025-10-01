@@ -1,0 +1,42 @@
+{
+  "timestamp": "20250927_023957",
+  "start_time": 1758911996.3924403,
+  "duration": 1.0109903812408447,
+  "error_log": [
+    {
+      "type": "stdout",
+      "timestamp": "02:39:56",
+      "content": "本地模型配置已加载"
+    },
+    {
+      "type": "stderr",
+      "timestamp": "02:39:56",
+      "content": "Traceback (most recent call last):"
+    }
+  ],
+  "memory_log": [
+    {
+      "timestamp": "02:39:56",
+      "rss": 3,
+      "vms": 0,
+      "percent": 0.006171482043937444
+    }
+  ],
+  "analysis": {
+    "crash_type": "unknown_crash",
+    "error_patterns": [],
+    "memory_analysis": {
+      "peak_memory": 3,
+      "avg_memory": 3.0,
+      "final_memory": 3,
+      "memory_growth": 0,
+      "status": "normal"
+    },
+    "suggestions": [
+      "查看详细错误日志",
+      "检查系统资源",
+      "验证配置文件",
+      "联系技术支持"
+    ]
+  }
+}

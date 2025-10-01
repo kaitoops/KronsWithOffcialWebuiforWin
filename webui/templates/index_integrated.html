@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kronos金融预测Web UI - 整合版</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .tab-container {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .tabs {
+            display: flex;
+            background: #f7fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: #4a5568;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: white;
+        }
+
+        .tab:hover {
+            background: #edf2f7;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 25px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .control-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            height: fit-content;
+        }
+
+        .control-panel h2 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group input[type="range"] {
+            width: 70%;
+            margin-right: 10px;
+        }
+
+        .form-group input[type="number"] {
+            width: 100%;
+        }
+
+        .form-group span {
+            display: inline-block;
+            min-width: 40px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .form-text {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 5px;
+        }
+
+        .device-info {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 5px;
+        }
+
+        .device-status {
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 14px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #718096 0%, #4a5568 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .status.success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+
+        .status.error {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #feb2b2;
+        }
+
+        .status.info {
+            background: #bee3f8;
+            color: #2a4365;
+            border: 1px solid #90cdf4;
+        }
+
+        .status.warning {
+            background: #fef5e7;
+            color: #744210;
+            border: 1px solid #fbd38d;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .chart-container h2 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .chart-box {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            background: #f8fafc;
+        }
+
+        .chart-box h3 {
+            color: #4a5568;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        .chart {
+            width: 100%;
+            height: 400px;
+        }
+
+        .data-info {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .data-info h3 {
+            color: #4a5568;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .validation-result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+
+        .validation-result .status {
+            margin-bottom: 0;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            width: auto;
+            margin-left: 10px;
+        }
+
+        .btn-info:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+        }
+
+        .data-info p {
+            margin-bottom: 5px;
+            color: #4a5568;
+        }
+
+        .data-info strong {
+            color: #2d3748;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 2s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .r-script-editor {
+            width: 100%;
+            height: 200px;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        .r-output {
+            background: #1a1a1a;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+
+        /* 时间范围标签页样式 */
+        .time-range-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .time-range-tab {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+        
+        .time-range-tab:hover {
+            background-color: #e9ecef;
+        }
+        
+        .time-range-tab.active {
+            background-color: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        
+        /* 日期选择器组样式 */
+        .date-selector-group {
+            display: inline-block;
+            width: 48%;
+            margin-right: 4%;
+        }
+        
+        .date-selector-group:last-child {
+            margin-right: 0;
+        }
+        
+        .date-selector {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Kronos金融预测Web UI</h1>
+            <p>整合版 - 模型预测 + AKShare数据 + R分析</p>
+        </div>
+
+        <div class="tab-container">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('model-tab')">模型预测</button>
+                <button class="tab" onclick="switchTab('akshare-tab')">AKShare数据</button>
+                <button class="tab" onclick="switchTab('joinquant-tab')">聚宽数据</button>
+                <button class="tab" onclick="switchTab('worldquant-tab')">世坤因子回测</button>
+                <button class="tab" onclick="switchTab('r-analysis-tab')">R分析</button>
+                <button class="tab" onclick="switchTab('data-tab')">数据管理</button>
+            </div>
+
+            <!-- 模型预测标签页 -->
+            <div id="model-tab" class="tab-content active">
+                <div class="main-content">
+                    <div class="control-panel">
+                        <h2>模型控制</h2>
+                        
+                        <div class="form-group">
+                            <label for="model-select">选择模型:</label>
+                            <select id="model-select">
+                                <option value="">请选择模型...</option>
+                            </select>
+                            <div class="form-text">选择要加载的预测模型</div>
+                        </div>
+
+
+
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="use-local" checked> 使用本地模型
+                            </label>
+                            <div class="form-text">优先使用本地已下载的模型文件</div>
+                        </div>
+
+                        <button class="btn btn-success" onclick="loadModel()">加载模型</button>
+                        <button class="btn btn-secondary" onclick="checkModelStatus()">检查模型状态</button>
+
+                        <div id="model-status" class="status info">
+                            模型状态: 未加载
+                        </div>
+
+                        <h2>预测参数</h2>
+                        
+                        <div class="form-group">
+                            <label for="data-file">数据文件:</label>
+                            <select id="data-file">
+                                <option value="">请选择数据文件...</option>
+                            </select>
+                            <div class="form-text">选择要进行预测的数据文件</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="lookback">历史数据长度:</label>
+                            <input type="number" id="lookback" value="100" min="10" max="1000">
+                            <div class="form-text">用于预测的历史数据点数</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="pred-len">预测长度:</label>
+                            <input type="number" id="pred-len" value="30" min="1" max="100">
+                            <div class="form-text">要预测的未来数据点数</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="temperature">温度参数 (T):</label>
+                            <input type="range" id="temperature" min="0.1" max="2.0" step="0.1" value="1.0">
+                            <span id="temperature-value">1.0</span>
+                            <div class="form-text">控制预测的随机性 (T参数，较高值使预测更多样化)</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="top-p">Top-P采样:</label>
+                            <input type="range" id="top-p" min="0.1" max="1.0" step="0.1" value="0.9">
+                            <span id="top-p-value">0.9</span>
+                            <div class="form-text">控制预测的多样性 (top_p参数)</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="top-k">Top-K采样:</label>
+                            <input type="number" id="top-k" value="0" min="0" max="100">
+                            <div class="form-text">Top-K过滤阈值 (top_k参数，0表示禁用)</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sample-count">样本数量:</label>
+                            <input type="number" id="sample-count" value="1" min="1" max="10">
+                            <div class="form-text">并行样本数量 (sample_count参数)</div>
+                        </div>
+
+                        <button class="btn" onclick="predict()">执行预测</button>
+                    </div>
+
+                    <div class="chart-container">
+                        <h2>预测结果</h2>
+                        <div class="chart-grid">
+                            <div class="chart-box">
+                                <h3>预测数据走势图</h3>
+                                <div id="prediction-chart" class="chart"></div>
+                            </div>
+                            <div class="chart-box">
+                                <h3>历史数据走势图</h3>
+                                <div id="history-chart" class="chart"></div>
+                            </div>
+                        </div>
+                        <div id="prediction-info" class="data-info">
+                            <h3>预测信息</h3>
+                            <p>请先加载模型并选择数据文件进行预测</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AKShare数据标签页 -->
+            <div id="akshare-tab" class="tab-content">
+                <div class="main-content">
+                    <div class="control-panel">
+                        <h2>AKShare数据获取</h2>
+                        
+                        <div class="form-group">
+                            <label for="akshare-env-check">环境检查:</label>
+                            <button class="btn btn-secondary" onclick="checkAKShareEnvironment()">检查AKShare环境</button>
+                            <div id="akshare-status" class="status info">
+                                AKShare环境状态: 未检查
+                            </div>
+                        </div>
+
+                        <h3>代码类型验证</h3>
+                        <div class="form-group">
+                            <label for="validate-symbol">验证代码类型:</label>
+                            <input type="text" id="validate-symbol" value="" placeholder="输入股票或ETF代码">
+                            <button class="btn btn-info" onclick="validateSymbol()">验证代码类型</button>
+                        </div>
+                        <div id="validation-result" class="validation-result">
+                            <p>验证结果将显示在这里</p>
+                        </div>
+
+                        <h3>股票数据</h3>
+                        <div class="form-group">
+                            <label for="stock-symbol">股票代码:</label>
+                            <input type="text" id="stock-symbol" value="000001" placeholder="例如: 000001">
+                        </div>
+
+                        <!-- 时间范围选择标签页 -->
+                        <div class="form-group">
+                            <label>时间范围:</label>
+                            <div class="time-range-tabs">
+                                <button type="button" class="time-range-tab active" data-range="recent_minute">最近一日分钟级</button>
+                                <button type="button" class="time-range-tab" data-range="week_minute">一周分钟级</button>
+                                <button type="button" class="time-range-tab" data-range="month_daily">一个月内日级</button>
+                                <button type="button" class="time-range-tab" data-range="custom">自定义日期</button>
+                            </div>
+                        </div>
+
+                        <!-- 自定义日期选择框 -->
+                        <div id="custom-date-range" class="form-group" style="display: none;">
+                            <div class="date-selector-group">
+                                <label for="custom-start-date">开始日期:</label>
+                                <input type="date" id="custom-start-date" class="date-selector">
+                            </div>
+                            <div class="date-selector-group">
+                                <label for="custom-end-date">结束日期:</label>
+                                <input type="date" id="custom-end-date" class="date-selector">
+                            </div>
+                        </div>
+
+                        <button class="btn btn-success" onclick="getStockData()">获取股票数据</button>
+
+                        <h3>ETF数据</h3>
+                        <div class="form-group">
+                            <label for="etf-symbol">ETF代码:</label>
+                            <input type="text" id="etf-symbol" value="510300" placeholder="例如: 510300">
+                        </div>
+
+                        <!-- 时间范围选择标签页 -->
+                        <div class="form-group">
+                            <label>时间范围:</label>
+                            <div class="time-range-tabs">
+                                <button type="button" class="time-range-tab active" data-range="recent_minute">最近一日分钟级</button>
+                                <button type="button" class="time-range-tab" data-range="week_minute">一周分钟级</button>
+                                <button type="button" class="time-range-tab" data-range="month_daily">一个月内日级</button>
+                                <button type="button" class="time-range-tab" data-range="custom">自定义日期</button>
+                            </div>
+                        </div>
+
+                        <!-- 自定义日期选择框 -->
+                        <div id="etf-custom-date-range" class="form-group" style="display: none;">
+                            <div class="date-selector-group">
+                                <label for="etf-custom-start-date">开始日期:</label>
+                                <input type="date" id="etf-custom-start-date" class="date-selector">
+                            </div>
+                            <div class="date-selector-group">
+                                <label for="etf-custom-end-date">结束日期:</label>
+                                <input type="date" id="etf-custom-end-date" class="date-selector">
+                            </div>
+                        </div>
+
+                        <button class="btn btn-success" onclick="getETFData()">获取ETF数据</button>
+                    </div>
+
+                    <div class="chart-container">
+                        <h2>数据预览</h2>
+                        <div id="akshare-chart"></div>
+                        <div id="akshare-info" class="data-info">
+                            <h3>数据信息</h3>
+                            <p>请先获取数据</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 聚宽数据标签页 -->
+            <div id="joinquant-tab" class="tab-content">
+                <div class="main-content">
+                    <div class="control-panel">
+                        <h2>聚宽数据获取</h2>
+                        
+                        <div class="form-group">
+                            <label for="joinquant-env-check">环境检查:</label>
+                            <button class="btn btn-secondary" onclick="checkJoinQuantEnvironment()">检查聚宽环境</button>
+                            <div id="joinquant-status" class="status info">
+                                聚宽环境状态: 未检查
+                            </div>
+                        </div>
+
+                        <h3>股票数据</h3>
+                        <div class="form-group">
+                            <label for="joinquant-stock-symbol">股票代码:</label>
+                            <input type="text" id="joinquant-stock-symbol" value="000001" placeholder="例如: 000001">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="joinquant-start-date">开始日期:</label>
+                            <input type="text" id="joinquant-start-date" value="20200101" placeholder="YYYYMMDD">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="joinquant-end-date">结束日期:</label>
+                            <input type="text" id="joinquant-end-date" value="20231231" placeholder="YYYYMMDD">
+                        </div>
+
+                        <button class="btn btn-success" onclick="getJoinQuantStockData()">获取股票数据</button>
+
+                        <h3>ETF数据</h3>
+                        <div class="form-group">
+                            <label for="joinquant-etf-symbol">ETF代码:</label>
+                            <input type="text" id="joinquant-etf-symbol" value="510300" placeholder="例如: 510300">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="joinquant-etf-start-date">开始日期:</label>
+                            <input type="text" id="joinquant-etf-start-date" value="20240101" placeholder="YYYYMMDD">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="joinquant-etf-end-date">结束日期:</label>
+                            <input type="text" id="joinquant-etf-end-date" value="20241231" placeholder="YYYYMMDD">
+                        </div>
+
+                        <button class="btn btn-success" onclick="getJoinQuantETFData()">获取ETF数据</button>
+                    </div>
+
+                    <div class="chart-container">
+                        <h2>数据预览</h2>
+                        <div id="joinquant-chart"></div>
+                        <div id="joinquant-info" class="data-info">
+                            <h3>数据信息</h3>
+                            <p>请先获取数据</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 万得数据标签页 -->
+
+
+
+
+            <!-- R分析标签页 -->
+            <div id="r-analysis-tab" class="tab-content">
+                <div class="main-content">
+                    <div class="control-panel">
+                        <h2>R脚本分析</h2>
+                        
+                        <div class="form-group">
+                            <label for="r-script">R脚本:</label>
+                            <textarea id="r-script" class="r-script-editor" placeholder="输入R脚本代码..."># 示例R脚本
+# 加载数据并进行分析
+
+# 读取数据
+data <- read.csv("data.csv")
+
+# 基本统计分析
+summary(data)
+
+# 创建简单的图表
+if (exists("data") && nrow(data) > 0) {
+    plot(data$close, type = "l", main = "价格走势", xlab = "时间", ylab = "价格")
+    result <- list(
+        mean_price = mean(data$close, na.rm = TRUE),
+        max_price = max(data$close, na.rm = TRUE),
+        min_price = min(data$close, na.rm = TRUE)
+    )
+}</textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="data-file-r">数据文件 (可选):</label>
+                            <select id="data-file-r">
+                                <option value="">不使用数据文件</option>
+                            </select>
+                        </div>
+
+                        <button class="btn btn-success" onclick="runRAnalysis()">执行R分析</button>
+                    </div>
+
+                    <div class="chart-container">
+                        <h2>R分析结果</h2>
+                        <div id="r-output" class="r-output">
+                            R分析结果将显示在这里...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 世坤因子回测标签页 -->
+            <div id="worldquant-tab" class="tab-content">
+                <div class="main-content">
+                    <div class="control-panel">
+                        <h2>世坤因子回测</h2>
+                        <p>世坤因子回测功能正在开发中...</p>
+                        <div class="form-group">
+                            <label>因子回测功能暂未实现</label>
+                            <div class="form-text">此标签页仅用于界面展示，功能将在后续版本中开发</div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h2>因子回测预览</h2>
+                        <div class="placeholder-chart">
+                            <p>因子回测图表区域</p>
+                            <p>功能开发中...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 数据管理标签页 -->
+            <div id="data-tab" class="tab-content">
+                <div class="control-panel">
+                    <h2>数据文件管理</h2>
+                    
+                    <button class="btn btn-secondary" onclick="refreshDataFiles()">刷新文件列表</button>
+                    
+                    <div id="data-files-list" class="data-info">
+                        <h3>可用数据文件</h3>
+                        <p>正在加载文件列表...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>处理中，请稍候...</p>
+        </div>
+    </div>
+
+    <script>
+        // 标签页切换功能
+        function switchTab(tabId) {
+            // 隐藏所有标签页内容
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 移除所有标签的激活状态
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 显示选中的标签页内容
+            document.getElementById(tabId).classList.add('active');
+            
+            // 激活对应的标签
+            event.target.classList.add('active');
+        }
+
+        // 显示/隐藏加载动画
+        function showLoading(show) {
+            document.getElementById('loading').classList.toggle('show', show);
+        }
+
+        // 更新滑块显示值
+        function setupSliderListeners() {
+            document.getElementById('temperature').addEventListener('input', function() {
+                document.getElementById('temperature-value').textContent = this.value;
+            });
+
+            document.getElementById('top-p').addEventListener('input', function() {
+                document.getElementById('top-p-value').textContent = this.value;
+            });
+        }
+
+        // 模型相关功能
+        async function loadModel() {
+            showLoading(true);
+            try {
+                const response = await axios.post('/api/load-model', {
+                    model_key: document.getElementById('model-select').value,
+                    use_local: document.getElementById('use-local').checked
+                });
+                
+                if (response.data.success) {
+                    document.getElementById('model-status').className = 'status success';
+                    document.getElementById('model-status').innerHTML = `
+                        <strong>✅ 模型加载成功</strong><br>
+                        ${response.data.message}
+                    `;
+                } else {
+                    throw new Error(response.data.error);
+                }
+            } catch (error) {
+                document.getElementById('model-status').className = 'status error';
+                document.getElementById('model-status').innerHTML = `
+                    <strong>❌ 模型加载失败</strong><br>
+                    ${error.message}
+                `;
+            }
+            showLoading(false);
+        }
+
+        async function checkModelStatus() {
+            showLoading(true);
+            try {
+                const response = await axios.get('/api/model-status');
+                const status = response.data;
+                
+                let statusHtml = '';
+                if (status.available) {
+                    if (status.loaded) {
+                        statusHtml = `
+                            <strong>✅ 模型已加载</strong><br>
+                            当前模型: ${status.current_model.name}<br>
+                            运行设备: ${status.current_model.device}<br>
+                            ${status.message}
+                        `;
+                        document.getElementById('model-status').className = 'status success';
+                    } else {
+                        statusHtml = `
+                            <strong>ℹ️ 模型可用但未加载</strong><br>
+                            ${status.message}
+                        `;
+                        document.getElementById('model-status').className = 'status info';
+                    }
+                } else {
+                    statusHtml = `
+                        <strong>❌ 模型不可用</strong><br>
+                        ${status.message}
+                    `;
+                    document.getElementById('model-status').className = 'status error';
+                }
+                
+                document.getElementById('model-status').innerHTML = statusHtml;
+            } catch (error) {
+                document.getElementById('model-status').className = 'status error';
+                document.getElementById('model-status').innerHTML = `
+                    <strong>❌ 检查模型状态失败</strong><br>
+                    ${error.message}
+                `;
+            }
+            showLoading(false);
+        }
+
+        // 预测功能
+        async function predict() {
+            const filePath = document.getElementById('data-file').value;
+            if (!filePath) {
+                alert('请先选择数据文件');
+                return;
+            }
+            
+            showLoading(true);
+            try {
+                const response = await axios.post('/api/predict', {
+                    file_path: filePath,
+                    lookback: parseInt(document.getElementById('lookback').value),
+                    pred_len: parseInt(document.getElementById('pred-len').value),
+                    T: parseFloat(document.getElementById('temperature').value), // 使用T参数名
+                    top_p: parseFloat(document.getElementById('top-p').value),
+                    top_k: parseInt(document.getElementById('top-k').value),
+                    sample_count: parseInt(document.getElementById('sample-count').value),
+                    verbose: true
+                });
+                
+                if (response.data.success) {
+                    // 显示图表
+                    if (response.data.chart) {
+                        // 检查是否是新的图表格式（包含两个图表）
+                        if (response.data.chart.prediction_chart && response.data.chart.history_chart) {
+                            // 新的双图表格式
+                            Plotly.newPlot('prediction-chart', response.data.chart.prediction_chart.data, response.data.chart.prediction_chart.layout);
+                            Plotly.newPlot('history-chart', response.data.chart.history_chart.data, response.data.chart.history_chart.layout);
+                        } else {
+                            // 旧的单图表格式（向后兼容）
+                            Plotly.newPlot('prediction-chart', response.data.chart.data, response.data.chart.layout);
+                            document.getElementById('history-chart').innerHTML = '<p>历史数据图表不可用</p>';
+                        }
+                    }
+                    
+                    // 显示预测信息
+                    document.getElementById('prediction-info').innerHTML = `
+                        <h3>预测完成</h3>
+                        <p><strong>预测类型:</strong> ${response.data.prediction_type}</p>
+                        <p><strong>预测点数:</strong> ${response.data.prediction_results.length}</p>
+                        <p><strong>消息:</strong> ${response.data.message}</p>
+                    `;
+                } else {
+                    throw new Error(response.data.error);
+                }
+            } catch (error) {
+                alert('预测失败: ' + error.message);
+            }
+            showLoading(false);
+        }
+
+        // AKShare相关功能
+        async function checkAKShareEnvironment() {
+            showLoading(true);
+            try {
+                const response = await axios.get('/api/akshare/check-environment');
+                
+                if (response.data.success) {
+                    document.getElementById('akshare-status').className = 'status success';
+                    document.getElementById('akshare-status').innerHTML = `
+                        <strong>✅ AKShare环境正常</strong><br>
+                        ${response.data.message}
+                    `;
+                } else {
+                    // 优先显示error字段，如果没有则显示message字段
+                    const errorMessage = response.data.error || response.data.message || '未知错误';
+                    throw new Error(errorMessage);
+                }
+            } catch (error) {
+                document.getElementById('akshare-status').className = 'status error';
+                document.getElementById('akshare-status').innerHTML = `
+                    <strong>❌ AKShare环境检查失败</strong><br>
+                    ${error.message}
+                `;
+            }
+            showLoading(false);
+        }
+
+        // 时间范围标签页功能
+        function initializeTimeRangeTabs() {
+            // 为所有时间范围标签页添加点击事件
+            document.querySelectorAll('.time-range-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const rangeType = this.getAttribute('data-range');
+                    const isStock = this.closest('#akshare-stock-data') !== null;
+                    
+                    // 移除所有标签的激活状态
+                    this.closest('.time-range-tabs').querySelectorAll('.time-range-tab').forEach(t => {
+                        t.classList.remove('active');
+                    });
+                    
+                    // 激活当前标签
+                    this.classList.add('active');
+                    
+                    // 显示/隐藏自定义日期选择器
+                    const customDateRangeId = isStock ? 'custom-date-range' : 'etf-custom-date-range';
+                    const customDateRange = document.getElementById(customDateRangeId);
+                    
+                    if (rangeType === 'custom') {
+                        customDateRange.style.display = 'block';
+                    } else {
+                        customDateRange.style.display = 'none';
+                    }
+                });
+            });
+            
+            // 设置默认日期值
+            const today = new Date();
+            const yesterday = new Date(today);
+            yesterday.setDate(today.getDate() - 1);
+            const weekAgo = new Date(today);
+            weekAgo.setDate(today.getDate() - 7);
+            const monthAgo = new Date(today);
+            monthAgo.setDate(today.getDate() - 30);
+            
+            // 格式化日期为YYYY-MM-DD
+            function formatDate(date) {
+                return date.toISOString().split('T')[0];
+            }
+            
+            // 设置默认日期值
+            document.getElementById('custom-start-date').value = formatDate(monthAgo);
+            document.getElementById('custom-end-date').value = formatDate(today);
+            document.getElementById('etf-custom-start-date').value = formatDate(monthAgo);
+            document.getElementById('etf-custom-end-date').value = formatDate(today);
+        }
+        
+        // 获取时间范围参数
+        function getTimeRangeParams(isStock = true) {
+            const container = isStock ? document.getElementById('akshare-stock-data') : document.getElementById('akshare-etf-data');
+            const activeTab = container.querySelector('.time-range-tab.active');
+            const rangeType = activeTab.getAttribute('data-range');
+            
+            let startDate, endDate, period;
+            
+            switch (rangeType) {
+                case 'recent_minute':
+                    // 最近一日分钟级数据
+                    endDate = new Date();
+                    startDate = new Date(endDate);
+                    startDate.setDate(endDate.getDate() - 1);
+                    period = '1min';
+                    break;
+                case 'week_minute':
+                    // 一周分钟级数据
+                    endDate = new Date();
+                    startDate = new Date(endDate);
+                    startDate.setDate(endDate.getDate() - 7);
+                    period = '1min';
+                    break;
+                case 'month_daily':
+                    // 一个月内日级数据
+                    endDate = new Date();
+                    startDate = new Date(endDate);
+                    startDate.setDate(endDate.getDate() - 30);
+                    period = 'daily';
+                    break;
+                case 'custom':
+                    // 自定义日期
+                    const startInput = isStock ? document.getElementById('custom-start-date') : document.getElementById('etf-custom-start-date');
+                    const endInput = isStock ? document.getElementById('custom-end-date') : document.getElementById('etf-custom-end-date');
+                    
+                    if (!startInput.value || !endInput.value) {
+                        throw new Error('请选择自定义日期范围');
+                    }
+                    
+                    startDate = new Date(startInput.value);
+                    endDate = new Date(endInput.value);
+                    period = 'daily'; // 自定义日期默认为日级数据
+                    break;
+                default:
+                    throw new Error('未知的时间范围类型');
+            }
+            
+            // 格式化日期为YYYYMMDD
+            function formatDateForAPI(date) {
+                return date.toISOString().split('T')[0].replace(/-/g, '');
+            }
+            
+            return {
+                start_date: formatDateForAPI(startDate),
+                end_date: formatDateForAPI(endDate),
+                period: period
+            };
+        }
+
+        // 聚宽数据相关功能
+        async function checkJoinQuantEnvironment() {
+            showLoading(true);
+            try {
+                // 暂时使用模拟检查，后端功能留待后续开发
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                document.getElementById('joinquant-status').className = 'status warning';
+                document.getElementById('joinquant-status').innerHTML = `
+                    <strong>⚠️ 聚宽数据环境检查（模拟）</strong><br>
+                    前端界面已实现，后端环境检查功能待开发
+                `;
+            } catch (error) {
+                document.getElementById('joinquant-status').className = 'status error';
+                document.getElementById('joinquant-status').innerHTML = `
+                    <strong>❌ 聚宽环境检查失败</strong><br>
+                    ${error.message}
+                `;
+            }
+            showLoading(false);
+        }
+
+
+
+
+
+        async function getStockData() {
+            const symbol = document.getElementById('stock-symbol').value.trim();
+            if (!symbol) {
+                alert('请输入股票代码');
+                return;
+            }
+            
+            showLoading(true);
+            try {
+                // 先验证代码类型
+                const validationResponse = await axios.post('/api/akshare/validate-symbol', {
+                    symbol: symbol
+                });
+                
+                if (validationResponse.data.success && validationResponse.data.result.is_valid) {
+                    if (validationResponse.data.result.symbol_type !== 'stock') {
+                        alert(`代码类型不匹配！\n代码 ${symbol} 的类型是 ${validationResponse.data.result.symbol_type}，请使用${validationResponse.data.result.symbol_type === 'etf' ? 'ETF数据功能' : '正确的功能'}。`);
+                        showLoading(false);
+                        return;
+                    }
+                } else {
+                    // 如果验证失败，询问用户是否继续
+                    const continueAnyway = confirm(`代码验证失败：${validationResponse.data.result?.error || '未知错误'}\n\n是否继续获取数据？`);
+                    if (!continueAnyway) {
+                        showLoading(false);
+                        return;
+                    }
+                }
+                
+                // 获取时间范围参数
+                const timeRangeParams = getTimeRangeParams(true);
+                
+                // 获取股票数据
+                const response = await axios.post('/api/akshare/stock-data', {
+                    symbol: symbol,
+                    start_date: timeRangeParams.start_date,
+                    end_date: timeRangeParams.end_date,
+                    period: timeRangeParams.period
+                });
+                
+                if (response.data.success) {
+                    // 显示数据信息
+                    document.getElementById('akshare-info').innerHTML = `
+                        <h3>股票数据获取成功</h3>
+                        <p><strong>文件路径:</strong> ${response.data.file_path}</p>
+                        <p><strong>数据记录数:</strong> ${response.data.records}</p>
+                        <p><strong>数据列:</strong> ${response.data.columns.join(', ')}</p>
+                        <p><strong>日期范围:</strong> ${response.data.date_range.start} 到 ${response.data.date_range.end}</p>
+                    `;
+                    
+                    // 刷新数据文件列表
+                    refreshDataFiles();
+                } else {
+                    // 优先显示error字段，如果没有则显示message字段
+                    const errorMessage = response.data.error || response.data.message || '未知错误';
+                    throw new Error(errorMessage);
+                }
+            } catch (error) {
+                alert('获取股票数据失败: ' + error.message);
+            }
+            showLoading(false);
+        }
+
+        async function getETFData() {
+            const symbol = document.getElementById('etf-symbol').value.trim();
+            if (!symbol) {
+                alert('请输入ETF代码');
+                return;
+            }
+            
+            showLoading(true);
+            try {
+                // 先验证代码类型
+                const validationResponse = await axios.post('/api/akshare/validate-symbol', {
+                    symbol: symbol
+                });
+                
+                if (validationResponse.data.success && validationResponse.data.result.is_valid) {
+                    if (validationResponse.data.result.symbol_type !== 'etf') {
+                        alert(`代码类型不匹配！\n代码 ${symbol} 的类型是 ${validationResponse.data.result.symbol_type}，请使用${validationResponse.data.result.symbol_type === 'stock' ? '股票数据功能' : '正确的功能'}。`);
+                        showLoading(false);
+                        return;
+                    }
+                } else {
+                    // 如果验证失败，询问用户是否继续
+                    const continueAnyway = confirm(`代码验证失败：${validationResponse.data.result?.error || '未知错误'}\n\n是否继续获取数据？`);
+                    if (!continueAnyway) {
+                        showLoading(false);
+                        return;
+                    }
+                }
+                
+                // 获取时间范围参数
+                const timeRangeParams = getTimeRangeParams(false);
+                
+                const response = await axios.post('/api/akshare/etf-data', {
+                    symbol: symbol,
+                    start_date: timeRangeParams.start_date,
+                    end_date: timeRangeParams.end_date,
+                    period: timeRangeParams.period
+                });
+                
+                if (response.data.success) {
+                    document.getElementById('akshare-info').innerHTML = `
+                        <h3>ETF数据获取成功</h3>
+                        <p><strong>文件路径:</strong> ${response.data.file_path}</p>
+                        <p><strong>数据记录数:</strong> ${response.data.records}</p>
+                        <p><strong>数据列:</strong> ${response.data.columns ? response.data.columns.join(', ') : '未知'}</p>
+                    `;
+                    
+                    // 刷新数据文件列表
+                    refreshDataFiles();
+                } else {
+                    // 优先显示error字段，如果没有则显示message字段
+                    const errorMessage = response.data.error || response.data.message || '未知错误';
+                    throw new Error(errorMessage);
+                }
+            } catch (error) {
+                alert('获取ETF数据失败: ' + error.message);
+            }
+            showLoading(false);
+        }
+
+        // 聚宽数据获取功能
+        async function getJoinQuantStockData() {
+            const symbol = document.getElementById('joinquant-stock-symbol').value.trim();
+            if (!symbol) {
+                alert('请输入股票代码');
+                return;
+            }
+            
+            showLoading(true);
+            try {
+                // 暂时使用模拟数据，后端功能留待后续开发
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                document.getElementById('joinquant-info').innerHTML = `
+                    <h3>聚宽股票数据获取成功（模拟）</h3>
+                    <p><strong>代码:</strong> ${symbol}</p>
+                    <p><strong>数据源:</strong> 聚宽</p>
+                    <p><strong>状态:</strong> 前端界面已实现，后端功能待开发</p>
+                    <p><strong>说明:</strong> 此功能为演示界面，实际数据获取功能将在后续版本中实现</p>
+                `;
+            } catch (error) {
+                alert('获取聚宽股票数据失败: ' + error.message);
+            }
+            showLoading(false);
+        }
+
+        async function getJoinQuantETFData() {
+            const symbol = document.getElementById('joinquant-etf-symbol').value.trim();
+            if (!symbol) {
+                alert('请输入ETF代码');
+                return;
+            }
+            
+            showLoading(true);
+            try {
+                // 暂时使用模拟数据，后端功能留待后续开发
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                document.getElementById('joinquant-info').innerHTML = `
+                    <h3>聚宽ETF数据获取成功（模拟）</h3>
+                    <p><strong>代码:</strong> ${symbol}</p>
+                    <p><strong>数据源:</strong> 聚宽</p>
+                    <p><strong>状态:</strong> 前端界面已实现，后端功能待开发</p>
+                    <p><strong>说明:</strong> 此功能为演示界面，实际数据获取功能将在后续版本中实现</p>
+                `;
+            } catch (error) {
+                alert('获取聚宽ETF数据失败: ' + error.message);
+            }
+            showLoading(false);
+        }
+
+
+
+
+
+        // 代码类型验证功能
+        async function validateSymbol() {
+            const symbol = document.getElementById('validate-symbol').value.trim();
+            if (!symbol) {
+                alert('请输入要验证的代码');
+                return;
+            }
+            
+            showLoading(true);
+            try {
+                const response = await axios.post('/api/akshare/validate-symbol', {
+                    symbol: symbol
+                });
+                
+                if (response.data.success) {
+                    let message = '';
+                    let cssClass = 'success';
+                    
+                    message = `✅ 代码验证成功！<br>
+                              <strong>代码:</strong> ${symbol}<br>
+                              <strong>类型:</strong> ${response.data.type}<br>
+                              <strong>建议使用:</strong> ${response.data.type === 'stock' ? '股票数据功能' : 'ETF数据功能'}`;
+                    
+                    document.getElementById('validation-result').innerHTML = `
+                        <div class="status ${cssClass}">
+                            ${message}
+                        </div>
+                    `;
+                } else {
+                    let message = '';
+                    let cssClass = 'error';
+                    
+                    message = `❌ 代码验证失败！<br>
+                              <strong>代码:</strong> ${symbol}<br>
+                              <strong>错误信息:</strong> ${response.data.message || '未知错误'}<br>
+                              <strong>建议:</strong> 请检查代码格式是否正确`;
+                    
+                    document.getElementById('validation-result').innerHTML = `
+                        <div class="status ${cssClass}">
+                            ${message}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('validation-result').innerHTML = `
+                    <div class="status error">
+                        <strong>❌ 验证请求失败</strong><br>
+                        ${error.message}
+                    </div>
+                `;
+            }
+            showLoading(false);
+        }
+
+        // R分析功能
+        async function runRAnalysis() {
+            const rScript = document.getElementById('r-script').value;
+            if (!rScript.trim()) {
+                alert('请输入R脚本代码');
+                return;
+            }
+            
+            showLoading(true);
+            try {
+                const params = {
+                    r_script: rScript
+                };
+                
+                const dataFile = document.getElementById('data-file-r').value;
+                if (dataFile) {
+                    params.data_file = dataFile;
+                }
+                
+                const response = await axios.post('/api/r/analysis', params);
+                
+                if (response.data.success) {
+                    document.getElementById('r-output').textContent = 
+                        JSON.stringify(response.data.output, null, 2);
+                } else {
+                    document.getElementById('r-output').textContent = 
+                        `错误: ${response.data.error}\n标准输出: ${response.data.stdout || '无'}`;
+                }
+            } catch (error) {
+                document.getElementById('r-output').textContent = 
+                    `请求失败: ${error.message}`;
+            }
+            showLoading(false);
+        }
+
+        // 数据文件管理
+        async function refreshDataFiles() {
+            showLoading(true);
+            try {
+                const response = await axios.get('/api/data-files');
+                
+                if (response.data.success) {
+                    const files = response.data.data_files;
+                    
+                    let filesHtml = '<h3>可用数据文件</h3>';
+                    if (files.length === 0) {
+                        filesHtml += '<p>暂无数据文件</p>';
+                    } else {
+                        filesHtml += '<ul style="list-style: none; padding: 0;">';
+                        files.forEach(file => {
+                            filesHtml += `
+                                <li style="margin-bottom: 10px; padding: 10px; background: #f8f9fa; border-radius: 5px;">
+                                    <strong>${file.filename}</strong><br>
+                                    <small>类型: ${file.type} | 记录数: ${file.records} | 大小: ${(file.size / 1024).toFixed(1)} KB</small>
+                                </li>
+                            `;
+                        });
+                        filesHtml += '</ul>';
+                    }
+                    
+                    document.getElementById('data-files-list').innerHTML = filesHtml;
+                    
+                    // 更新数据文件选择框
+                    updateDataFileSelectors(files);
+                } else {
+                    throw new Error(response.data.error);
+                }
+            } catch (error) {
+                document.getElementById('data-files-list').innerHTML = `
+                    <h3>数据文件列表</h3>
+                    <p class="status error">加载失败: ${error.message}</p>
+                `;
+            }
+            showLoading(false);
+        }
+
+        function updateDataFileSelectors(files) {
+            // 更新模型预测标签页的数据文件选择框
+            const modelFileSelect = document.getElementById('data-file');
+            modelFileSelect.innerHTML = '<option value="">请选择数据文件...</option>';
+            
+            // 更新R分析标签页的数据文件选择框
+            const rFileSelect = document.getElementById('data-file-r');
+            rFileSelect.innerHTML = '<option value="">不使用数据文件</option>';
+            
+            files.forEach(file => {
+                const option = `<option value="${file.file_path}">${file.filename}</option>`;
+                modelFileSelect.innerHTML += option;
+                rFileSelect.innerHTML += option;
+            });
+        }
+
+        // 加载可用模型列表
+        async function loadAvailableModels() {
+            showLoading(true);
+            try {
+                const response = await axios.get('/api/available-models');
+                
+                if (response.data.model_available) {
+                    const models = response.data.models;
+                    const modelSelect = document.getElementById('model-select');
+                    modelSelect.innerHTML = '<option value="">请选择模型...</option>';
+                    
+                    Object.keys(models).forEach(modelKey => {
+                        const model = models[modelKey];
+                        const option = document.createElement('option');
+                        option.value = modelKey;
+                        option.textContent = `${model.name} (${model.params})`;
+                        modelSelect.appendChild(option);
+                    });
+                    
+                    console.log('✅ 可用模型列表加载成功:', models);
+                } else {
+                    console.warn('⚠️ Kronos模型库不可用');
+                    document.getElementById('model-status').className = 'status warning';
+                    document.getElementById('model-status').innerHTML = 
+                        '<strong>⚠️ Kronos模型库不可用</strong><br>将使用模拟数据进行演示';
+                }
+            } catch (error) {
+                console.error('❌ 加载可用模型列表失败:', error);
+                document.getElementById('model-status').className = 'status error';
+                document.getElementById('model-status').innerHTML = 
+                    `<strong>❌ 加载可用模型列表失败</strong><br>${error.message}`;
+            }
+            showLoading(false);
+        }
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 设置滑块监听器
+            setupSliderListeners();
+            
+            // 加载可用模型列表
+            loadAvailableModels();
+            
+            // 检查模型状态
+            checkModelStatus();
+            
+            // 加载数据文件列表
+            refreshDataFiles();
+            
+            // 检查AKShare环境
+            checkAKShareEnvironment();
+            
+            // 检查聚宽环境
+            checkJoinQuantEnvironment();
+            
+
+        });
+    </script>
+</body>
+</html>

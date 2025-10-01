@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kronos Model Loading Tracker Dashboard</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+        
+        .card h3 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f7fafc;
+        }
+        
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+        
+        .stat-label {
+            font-weight: 600;
+            color: #718096;
+        }
+        
+        .stat-value {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .success { color: #38a169; }
+        .error { color: #e53e3e; }
+        .warning { color: #d69e2e; }
+        .info { color: #3182ce; }
+        
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .chart-container h3 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+        
+        .error-list {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .error-item {
+            background: #fff5f5;
+            border-left: 4px solid #e53e3e;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+        
+        .error-item.warning {
+            background: #fffaf0;
+            border-left-color: #d69e2e;
+        }
+        
+        .error-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .error-time {
+            font-size: 0.9rem;
+            color: #718096;
+        }
+        
+        .error-type {
+            background: #e53e3e;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .error-type.warning {
+            background: #d69e2e;
+        }
+        
+        .error-message {
+            color: #742a2a;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        .error-model {
+            color: #4a5568;
+            font-size: 0.9rem;
+        }
+        
+        .controls {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-online { background: #38a169; }
+        .status-offline { background: #e53e3e; }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: white;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .model-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .model-stat-card {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .model-stat-card h4 {
+            color: #4a5568;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        
+        .model-stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2d3748;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Kronos Model Loading Tracker</h1>
+            <p>Real-time monitoring and analysis of model loading performance</p>
+        </div>
+        
+        <div class="controls">
+            <button class="btn" onclick="refreshDashboard()">🔄 Refresh</button>
+            <button class="btn" onclick="exportReport()">📊 Export Report</button>
+            <span id="connection-status">
+                <span class="status-indicator status-offline"></span>
+                Connecting...
+            </span>
+        </div>
+        
+        <div id="loading" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>Loading dashboard data...</p>
+        </div>
+        
+        <div id="dashboard-content" style="display: none;">
+            <div class="dashboard">
+                <div class="card">
+                    <h3>📈 Overall Statistics</h3>
+                    <div id="overall-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Total Attempts</span>
+                            <span class="stat-value" id="total-attempts">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Successful Loads</span>
+                            <span class="stat-value success" id="successful-loads">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Failed Loads</span>
+                            <span class="stat-value error" id="failed-loads">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Success Rate</span>
+                            <span class="stat-value" id="success-rate">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Average Load Time</span>
+                            <span class="stat-value" id="avg-load-time">-</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>🔧 System Status</h3>
+                    <div id="system-status">
+                        <div class="stat-item">
+                            <span class="stat-label">Model Library</span>
+                            <span class="stat-value" id="model-library-status">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Local Models</span>
+                            <span class="stat-value" id="local-models-status">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Tracking System</span>
+                            <span class="stat-value" id="tracking-status">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Current Session</span>
+                            <span class="stat-value" id="current-session">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <h3>📊 Model Performance by Type</h3>
+                <div id="model-performance-chart"></div>
+            </div>
+            
+            <div class="chart-container">
+                <h3>⏱️ Load Time Distribution</h3>
+                <div id="load-time-chart"></div>
+            </div>
+            
+            <div class="chart-container">
+                <h3>📈 Error Type Distribution</h3>
+                <div id="error-type-chart"></div>
+            </div>
+            
+            <div class="error-list">
+                <h3>❌ Recent Errors</h3>
+                <div id="recent-errors">
+                    <p style="text-align: center; color: #718096;">No errors recorded yet</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let dashboardData = {};
+        let autoRefreshInterval;
+        
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            checkConnection();
+            refreshDashboard();
+            startAutoRefresh();
+        });
+        
+        function checkConnection() {
+            axios.get('/health')
+                .then(response => {
+                    const statusEl = document.getElementById('connection-status');
+                    statusEl.innerHTML = '<span class="status-indicator status-online"></span>Connected';
+                    statusEl.className = 'info';
+                })
+                .catch(error => {
+                    const statusEl = document.getElementById('connection-status');
+                    statusEl.innerHTML = '<span class="status-indicator status-offline"></span>Disconnected';
+                    statusEl.className = 'error';
+                });
+        }
+        
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+            document.getElementById('dashboard-content').style.display = show ? 'none' : 'block';
+        }
+        
+        function refreshDashboard() {
+            showLoading(true);
+            
+            Promise.all([
+                axios.get('/api/loading-statistics'),
+                axios.get('/api/recent-errors?limit=10'),
+                axios.get('/api/available-models')
+            ])
+            .then(responses => {
+                const [statsResponse, errorsResponse, modelsResponse] = responses;
+                
+                dashboardData = {
+                    statistics: statsResponse.data.statistics,
+                    errors: errorsResponse.data.errors,
+                    models: modelsResponse.data
+                };
+                
+                updateDashboard();
+                showLoading(false);
+            })
+            .catch(error => {
+                console.error('Failed to load dashboard data:', error);
+                showLoading(false);
+                alert('Failed to load dashboard data. Please check connection.');
+            });
+        }
+        
+        function updateDashboard() {
+            updateOverallStats();
+            updateSystemStatus();
+            updateModelPerformanceChart();
+            updateLoadTimeChart();
+            updateErrorTypeChart();
+            updateRecentErrors();
+        }
+        
+        function updateOverallStats() {
+            const stats = dashboardData.statistics;
+            
+            document.getElementById('total-attempts').textContent = stats.total_attempts || 0;
+            document.getElementById('successful-loads').textContent = stats.successful_loads || 0;
+            document.getElementById('failed-loads').textContent = stats.failed_loads || 0;
+            
+            const successRate = stats.total_attempts > 0 ? 
+                ((stats.successful_loads / stats.total_attempts) * 100).toFixed(1) + '%' : 'N/A';
+            document.getElementById('success-rate').textContent = successRate;
+            
+            const avgTime = stats.average_load_time_ms ? 
+                (stats.average_load_time_ms / 1000).toFixed(2) + 's' : 'N/A';
+            document.getElementById('avg-load-time').textContent = avgTime;
+        }
+        
+        function updateSystemStatus() {
+            const models = dashboardData.models;
+            
+            document.getElementById('model-library-status').textContent = 
+                models.model_available ? 'Available' : 'Not Available';
+            document.getElementById('model-library-status').className = 
+                models.model_available ? 'stat-value success' : 'stat-value error';
+            
+            document.getElementById('local-models-status').textContent = 
+                models.local_models_available ? 'Available' : 'Not Available';
+            document.getElementById('local-models-status').className = 
+                models.local_models_available ? 'stat-value success' : 'stat-value warning';
+            
+            document.getElementById('tracking-status').textContent = 
+                models.tracking_available ? 'Active' : 'Inactive';
+            document.getElementById('tracking-status').className = 
+                models.tracking_available ? 'stat-value success' : 'stat-value error';
+            
+            document.getElementById('current-session').textContent = 
+                new Date().toLocaleString();
+        }
+        
+        function updateModelPerformanceChart() {
+            const stats = dashboardData.statistics;
+            const modelStats = stats.model_stats || {};
+            
+            const models = Object.keys(modelStats);
+            const attempts = models.map(model => modelStats[model].attempts);
+            const successes = models.map(model => modelStats[model].successes);
+            const failures = models.map(model => modelStats[model].failures);
+            
+            const data = [
+                {
+                    x: models,
+                    y: attempts,
+                    name: 'Total Attempts',
+                    type: 'bar',
+                    marker: { color: '#3182ce' }
+                },
+                {
+                    x: models,
+                    y: successes,
+                    name: 'Successes',
+                    type: 'bar',
+                    marker: { color: '#38a169' }
+                },
+                {
+                    x: models,
+                    y: failures,
+                    name: 'Failures',
+                    type: 'bar',
+                    marker: { color: '#e53e3e' }
+                }
+            ];
+            
+            const layout = {
+                title: 'Model Loading Performance',
+                xaxis: { title: 'Model Type' },
+                yaxis: { title: 'Count' },
+                barmode: 'group',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)'
+            };
+            
+            Plotly.newPlot('model-performance-chart', data, layout, {responsive: true});
+        }
+        
+        function updateLoadTimeChart() {
+            const stats = dashboardData.statistics;
+            const modelStats = stats.model_stats || {};
+            
+            const models = Object.keys(modelStats);
+            const successRates = models.map(model => {
+                const modelStat = modelStats[model];
+                return modelStat.attempts > 0 ? (modelStat.successes / modelStat.attempts) * 100 : 0;
+            });
+            
+            const data = [{
+                x: models,
+                y: successRates,
+                type: 'scatter',
+                mode: 'lines+markers',
+                line: { color: '#667eea', width: 3 },
+                marker: { size: 8 }
+            }];
+            
+            const layout = {
+                title: 'Success Rate by Model',
+                xaxis: { title: 'Model Type' },
+                yaxis: { title: 'Success Rate (%)', range: [0, 100] },
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)'
+            };
+            
+            Plotly.newPlot('load-time-chart', data, layout, {responsive: true});
+        }
+        
+        function updateErrorTypeChart() {
+            const stats = dashboardData.statistics;
+            const errorTypes = stats.error_types || {};
+            
+            const labels = Object.keys(errorTypes);
+            const values = Object.values(errorTypes);
+            
+            const data = [{
+                labels: labels,
+                values: values,
+                type: 'pie',
+                hole: .4,
+                marker: {
+                    colors: ['#e53e3e', '#d69e2e', '#3182ce', '#38a169', '#805ad5']
+                }
+            }];
+            
+            const layout = {
+                title: 'Error Type Distribution',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)'
+            };
+            
+            Plotly.newPlot('error-type-chart', data, layout, {responsive: true});
+        }
+        
+        function updateRecentErrors() {
+            const errors = dashboardData.errors;
+            const container = document.getElementById('recent-errors');
+            
+            if (!errors || errors.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #718096;">No errors recorded yet</p>';
+                return;
+            }
+            
+            container.innerHTML = errors.map(error => {
+                const isWarning = error.error_type === 'Warning';
+                const errorClass = isWarning ? 'warning' : '';
+                
+                return `
+                    <div class="error-item ${errorClass}">
+                        <div class="error-header">
+                            <span class="error-type ${errorClass}">${error.error_type}</span>
+                            <span class="error-time">${new Date(error.timestamp).toLocaleString()}</span>
+                        </div>
+                        <div class="error-message">${error.error_message}</div>
+                        <div class="error-model">Model: ${error.model_key}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function exportReport() {
+            const report = {
+                timestamp: new Date().toISOString(),
+                statistics: dashboardData.statistics,
+                errors: dashboardData.errors,
+                system_info: dashboardData.models,
+                export_version: '1.0'
+            };
+            
+            const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `model_loading_report_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        function startAutoRefresh() {
+            // Auto refresh every 30 seconds
+            autoRefreshInterval = setInterval(() => {
+                refreshDashboard();
+            }, 30000);
+        }
+        
+        function stopAutoRefresh() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+            }
+        }
+        
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            stopAutoRefresh();
+        });
+    </script>
+</body>
+</html>

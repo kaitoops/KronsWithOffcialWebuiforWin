@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kronos 股票数据平台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .data-pull-log {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            padding: 1rem;
+            background-color: #f8f9fa;
+        }
+        .log-entry {
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            border-radius: 0.25rem;
+            border-left: 4px solid #007bff;
+        }
+        .log-entry.success {
+            border-left-color: #28a745;
+            background-color: #d4edda;
+        }
+        .log-entry.error {
+            border-left-color: #dc3545;
+            background-color: #f8d7da;
+        }
+        .log-entry.warning {
+            border-left-color: #ffc107;
+            background-color: #fff3cd;
+        }
+        .time-range-tabs {
+            margin-bottom: 1rem;
+        }
+        .date-selection {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .progress-container {
+            margin-top: 0.5rem;
+        }
+        .progress {
+            height: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid py-4">
+        <div class="row">
+            <div class="col-12">
+                <h1 class="text-center mb-4">
+                    <i class="fas fa-chart-line me-2"></i>Kronos 股票数据平台
+                </h1>
+            </div>
+        </div>
+
+        <!-- 数据拉取日志显示区域 -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-history me-2"></i>数据拉取日志
+                        </h5>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="refreshLogs()">
+                            <i class="fas fa-sync-alt me-1"></i>刷新
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="dataPullLogs" class="data-pull-log">
+                            <div class="text-center text-muted">
+                                <i class="fas fa-spinner fa-spin me-2"></i>加载中...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 股票数据拉取区域 -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-download me-2"></i>股票数据拉取
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="stockForm" onsubmit="fetchStockData(event)">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="stockSymbol" class="form-label">股票代码</label>
+                                        <input type="text" class="form-control" id="stockSymbol" 
+                                               placeholder="例如: 000001" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-8">
+                                    <!-- 时间范围选择标签页 -->
+                                    <div class="time-range-tabs">
+                                        <ul class="nav nav-tabs" id="stockTimeRangeTabs" role="tablist">
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link active" id="recent-minute-tab" data-bs-toggle="tab" 
+                                                        data-bs-target="#recent-minute" type="button" role="tab">
+                                                    最近一日分钟级
+                                                </button>
+                                            </li>
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link" id="week-minute-tab" data-bs-toggle="tab" 
+                                                        data-bs-target="#week-minute" type="button" role="tab">
+                                                    一周分钟级
+                                                </button>
+                                            </li>
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link" id="month-daily-tab" data-bs-toggle="tab" 
+                                                        data-bs-target="#month-daily" type="button" role="tab">
+                                                    一个月内日级
+                                                </button>
+                                            </li>
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link" id="custom-date-tab" data-bs-toggle="tab" 
+                                                        data-bs-target="#custom-date" type="button" role="tab">
+                                                    自定义日期
+                                                </button>
+                                            </li>
+                                        </ul>
+                                        <div class="tab-content p-3 border border-top-0" id="stockTimeRangeContent">
+                                            <div class="tab-pane fade show active" id="recent-minute" role="tabpanel">
+                                                <p class="text-muted">获取最近一日的分钟级数据</p>
+                                            </div>
+                                            <div class="tab-pane fade" id="week-minute" role="tabpanel">
+                                                <p class="text-muted">获取最近一周的分钟级数据</p>
+                                            </div>
+                                            <div class="tab-pane fade" id="month-daily" role="tabpanel">
+                                                <p class="text-muted">获取最近一个月的日级数据</p>
+                                            </div>
+                                            <div class="tab-pane fade" id="custom-date" role="tabpanel">
+                                                <div class="date-selection">
+                                                    <div>
+                                                        <label for="stockStartDate" class="form-label">开始日期</label>
+                                                        <input type="date" class="form-control" id="stockStartDate">
+                                                    </div>
+                                                    <div>
+                                                        <label for="stockEndDate" class="form-label">结束日期</label>
+                                                        <input type="date" class="form-control" id="stockEndDate">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-download me-1"></i>拉取数据
+                            </button>
+                            <div id="stockProgress" class="progress-container" style="display: none;">
+                                <div class="progress">
+                                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                         role="progressbar" style="width: 0%"></div>
+                                </div>
+                                <small class="text-muted">数据拉取中...</small>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ETF数据拉取区域 -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-exchange-alt me-2"></i>ETF数据拉取
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="etfForm" onsubmit="fetchETFData(event)">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="etfSymbol" class="form-label">ETF代码</label>
+                                        <input type="text" class="form-control" id="etfSymbol" 
+                                               placeholder="例如: 588000" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-8">
+                                    <!-- 时间范围选择标签页 -->
+                                    <div class="time-range-tabs">
+                                        <ul class="nav nav-tabs" id="etfTimeRangeTabs" role="tablist">
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link active" id="etf-recent-minute-tab" data-bs-toggle="tab" 
+                                                        data-bs-target="#etf-recent-minute" type="button" role="tab">
+                                                    最近一日分钟级
+                                                </button>
+                                            </li>
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link" id="etf-week-minute-tab" data-bs-toggle="tab" 
+                                                        data-bs-target="#etf-week-minute" type="button" role="tab">
+                                                    一周分钟级
+                                                </button>
+                                            </li>
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link" id="etf-month-daily-tab" data-bs-toggle="tab" 
+                                                        data-bs-target="#etf-month-daily" type="button" role="tab">
+                                                    一个月内日级
+                                                </button>
+                                            </li>
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link" id="etf-custom-date-tab" data-bs-toggle="tab" 
+                                                        data-bs-target="#etf-custom-date" type="button" role="tab">
+                                                    自定义日期
+                                                </button>
+                                            </li>
+                                        </ul>
+                                        <div class="tab-content p-3 border border-top-0" id="etfTimeRangeContent">
+                                            <div class="tab-pane fade show active" id="etf-recent-minute" role="tabpanel">
+                                                <p class="text-muted">获取最近一日的分钟级数据</p>
+                                            </div>
+                                            <div class="tab-pane fade" id="etf-week-minute" role="tabpanel">
+                                                <p class="text-muted">获取最近一周的分钟级数据</p>
+                                            </div>
+                                            <div class="tab-pane fade" id="etf-month-daily" role="tabpanel">
+                                                <p class="text-muted">获取最近一个月的日级数据</p>
+                                            </div>
+                                            <div class="tab-pane fade" id="etf-custom-date" role="tabpanel">
+                                                <div class="date-selection">
+                                                    <div>
+                                                        <label for="etfStartDate" class="form-label">开始日期</label>
+                                                        <input type="date" class="form-control" id="etfStartDate">
+                                                    </div>
+                                                    <div>
+                                                        <label for="etfEndDate" class="form-label">结束日期</label>
+                                                        <input type="date" class="form-control" id="etfEndDate">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-download me-1"></i>拉取数据
+                            </button>
+                            <div id="etfProgress" class="progress-container" style="display: none;">
+                                <div class="progress">
+                                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                         role="progressbar" style="width: 0%"></div>
+                                </div>
+                                <small class="text-muted">数据拉取中...</small>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 全局变量
+        let currentLogs = [];
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadLogs();
+            initializeDatePickers();
+        });
+
+        // 初始化日期选择器
+        function initializeDatePickers() {
+            const today = new Date().toISOString().split('T')[0];
+            const oneMonthAgo = new Date();
+            oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
+            const oneMonthAgoStr = oneMonthAgo.toISOString().split('T')[0];
+
+            // 设置默认日期
+            document.getElementById('stockStartDate').value = oneMonthAgoStr;
+            document.getElementById('stockEndDate').value = today;
+            document.getElementById('etfStartDate').value = oneMonthAgoStr;
+            document.getElementById('etfEndDate').value = today;
+        }
+
+        // 加载数据拉取日志
+        async function loadLogs() {
+            try {
+                const response = await fetch('/api/data-pull-logs');
+                const logs = await response.json();
+                currentLogs = logs;
+                displayLogs(logs);
+            } catch (error) {
+                console.error('加载日志失败:', error);
+                displayLogs([]);
+            }
+        }
+
+        // 刷新日志
+        function refreshLogs() {
+            loadLogs();
+        }
+
+        // 显示日志
+        function displayLogs(logs) {
+            const logContainer = document.getElementById('dataPullLogs');
+            
+            if (logs.length === 0) {
+                logContainer.innerHTML = '<div class="text-center text-muted">暂无数据拉取记录</div>';
+                return;
+            }
+
+            logContainer.innerHTML = logs.map(log => {
+                const timestamp = new Date(log.timestamp).toLocaleString('zh-CN');
+                const statusClass = log.success ? 'success' : 'error';
+                const statusIcon = log.success ? 'fa-check-circle' : 'fa-exclamation-circle';
+                const statusText = log.success ? '成功' : '失败';
+                
+                let details = '';
+                if (log.success) {
+                    details = `拉取记录数: ${log.records_pulled}/${log.records_expected}`;
+                    if (log.records_pulled < log.records_expected) {
+                        details += ` <span class="text-warning">(数据不完整)</span>`;
+                    }
+                } else {
+                    details = `错误: ${log.error_message}`;
+                }
+
+                return `
+                    <div class="log-entry ${statusClass}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas ${statusIcon} me-2"></i>
+                                <strong>${log.symbol}</strong> - ${log.data_type}数据 - ${statusText}
+                            </div>
+                            <small class="text-muted">${timestamp}</small>
+                        </div>
+                        <div class="mt-1">
+                            <small>时间范围: ${log.time_range}</small>
+                            <br>
+                            <small>${details}</small>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 获取股票数据
+        async function fetchStockData(event) {
+            event.preventDefault();
+            
+            const symbol = document.getElementById('stockSymbol').value.trim();
+            const activeTab = document.querySelector('#stockTimeRangeTabs .nav-link.active');
+            const tabId = activeTab.getAttribute('data-bs-target').replace('#', '');
+            
+            let timeRange, customStartDate, customEndDate;
+            
+            switch(tabId) {
+                case 'recent-minute':
+                    timeRange = 'recent_minute';
+                    break;
+                case 'week-minute':
+                    timeRange = 'week_minute';
+                    break;
+                case 'month-daily':
+                    timeRange = 'month_daily';
+                    break;
+                case 'custom-date':
+                    timeRange = 'custom';
+                    customStartDate = document.getElementById('stockStartDate').value;
+                    customEndDate = document.getElementById('stockEndDate').value;
+                    
+                    if (!customStartDate || !customEndDate) {
+                        alert('请选择自定义日期范围');
+                        return;
+                    }
+                    break;
+            }
+            
+            const progress = document.getElementById('stockProgress');
+            const progressBar = progress.querySelector('.progress-bar');
+            
+            progress.style.display = 'block';
+            progressBar.style.width = '0%';
+            
+            try {
+                const response = await fetch('/api/akshare/stock-data', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        symbol: symbol,
+                        time_range: timeRange,
+                        custom_start_date: customStartDate,
+                        custom_end_date: customEndDate
+                    })
+                });
+                
+                const result = await response.json();
+                
+                progressBar.style.width = '100%';
+                
+                if (result.success) {
+                    alert(`股票数据拉取成功！\n文件路径: ${result.file_path}\n记录数: ${result.records}`);
+                } else {
+                    alert(`股票数据拉取失败: ${result.error}`);
+                }
+                
+                // 刷新日志
+                setTimeout(() => {
+                    progress.style.display = 'none';
+                    loadLogs();
+                }, 1000);
+                
+            } catch (error) {
+                progressBar.style.width = '100%';
+                alert('网络错误，请检查连接后重试');
+                setTimeout(() => {
+                    progress.style.display = 'none';
+                }, 1000);
+            }
+        }
+
+        // 获取ETF数据
+        async function fetchETFData(event) {
+            event.preventDefault();
+            
+            const symbol = document.getElementById('etfSymbol').value.trim();
+            const activeTab = document.querySelector('#etfTimeRangeTabs .nav-link.active');
+            const tabId = activeTab.getAttribute('data-bs-target').replace('#', '');
+            
+            let timeRange, customStartDate, customEndDate;
+            
+            switch(tabId) {
+                case 'etf-recent-minute':
+                    timeRange = 'recent_minute';
+                    break;
+                case 'etf-week-minute':
+                    timeRange = 'week_minute';
+                    break;
+                case 'etf-month-daily':
+                    timeRange = 'month_daily';
+                    break;
+                case 'etf-custom-date':
+                    timeRange = 'custom';
+                    customStartDate = document.getElementById('etfStartDate').value;
+                    customEndDate = document.getElementById('etfEndDate').value;
+                    
+                    if (!customStartDate || !customEndDate) {
+                        alert('请选择自定义日期范围');
+                        return;
+                    }
+                    break;
+            }
+            
+            const progress = document.getElementById('etfProgress');
+            const progressBar = progress.querySelector('.progress-bar');
+            
+            progress.style.display = 'block';
+            progressBar.style.width = '0%';
+            
+            try {
+                const response = await fetch('/api/akshare/etf-data', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        symbol: symbol,
+                        time_range: timeRange,
+                        custom_start_date: customStartDate,
+                        custom_end_date: customEndDate
+                    })
+                });
+                
+                const result = await response.json();
+                
+                progressBar.style.width = '100%';
+                
+                if (result.success) {
+                    alert(`ETF数据拉取成功！\n文件路径: ${result.file_path}\n记录数: ${result.records}`);
+                } else {
+                    alert(`ETF数据拉取失败: ${result.error}`);
+                }
+                
+                // 刷新日志
+                setTimeout(() => {
+                    progress.style.display = 'none';
+                    loadLogs();
+                }, 1000);
+                
+            } catch (error) {
+                progressBar.style.width = '100%';
+                alert('网络错误，请检查连接后重试');
+                setTimeout(() => {
+                    progress.style.display = 'none';
+                }, 1000);
+            }
+        }
+
+        // 实时更新日志（每30秒自动刷新）
+        setInterval(loadLogs, 30000);
+    </script>
+</body>
+</html>

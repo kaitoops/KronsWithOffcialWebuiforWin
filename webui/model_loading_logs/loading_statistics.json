@@ -1,0 +1,36 @@
+{
+  "total_attempts": 112,
+  "successful_loads": 18,
+  "failed_loads": 0,
+  "error_types": {},
+  "model_stats": {
+    "tracker_started": {
+      "attempts": 6,
+      "successes": 0,
+      "failures": 0
+    },
+    "system": {
+      "attempts": 34,
+      "successes": 0,
+      "failures": 0
+    },
+    "unknown": {
+      "attempts": 18,
+      "successes": 9,
+      "failures": 0
+    },
+    "kronos-base": {
+      "attempts": 54,
+      "successes": 9,
+      "failures": 0
+    }
+  },
+  "device_stats": {
+    "cpu": {
+      "attempts": 112,
+      "successes": 18,
+      "failures": 0
+    }
+  },
+  "average_load_time_ms": 805.2568850565993
+}

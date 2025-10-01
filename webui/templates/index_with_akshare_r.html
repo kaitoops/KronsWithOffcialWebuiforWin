@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kronos Financial Prediction Web UI - AKShare R集成版</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .control-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            height: fit-content;
+        }
+
+        .control-panel h2 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-text {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 5px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #718096 0%, #4a5568 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .status.success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+
+        .status.error {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #feb2b2;
+        }
+
+        .status.info {
+            background: #bee3f8;
+            color: #2a4365;
+            border: 1px solid #90cdf4;
+        }
+
+        .status.warning {
+            background: #fef5e7;
+            color: #744210;
+            border: 1px solid #fbd38d;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            height: 600px;
+        }
+
+        .data-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .data-section h3 {
+            color: #4a5568;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .tab-container {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-weight: 600;
+            color: #718096;
+            transition: color 0.3s ease;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table th {
+            background: #f7fafc;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .analysis-results {
+            background: #f7fafc;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .analysis-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .environment-info {
+            background: #f0fff4;
+            border: 1px solid #9ae6b4;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .environment-info h4 {
+            color: #22543d;
+            margin-bottom: 10px;
+        }
+
+        .environment-info ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .environment-info li {
+            padding: 5px 0;
+            color: #2d3748;
+        }
+
+        .environment-info li:before {
+            content: "✓ ";
+            color: #48bb78;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Kronos Financial Prediction Web UI</h1>
+            <p>AKShare R集成版 - 实时数据采集与智能分析</p>
+        </div>
+
+        <!-- 环境信息 -->
+        <div class="environment-info">
+            <h4>✅ 系统环境状态</h4>
+            <ul>
+                <li>Python 3.10.11 - AKShare 1.17.57</li>
+                <li>R 4.5.1 - reticulate集成</li>
+                <li>数据接口: 股票历史数据、ETF数据、实时数据</li>
+                <li>分析功能: 基本统计、技术指标分析</li>
+            </ul>
+        </div>
+
+        <div class="main-content">
+            <!-- 控制面板 -->
+            <div class="control-panel">
+                <h2>数据采集控制</h2>
+                
+                <!-- 数据源选择标签 -->
+                <div class="tab-container">
+                    <button class="tab active" onclick="switchTab('akshare')">AKShare数据</button>
+                    <button class="tab" onclick="switchTab('local')">本地文件</button>
+                    <button class="tab" onclick="switchTab('analysis')">R分析</button>
+                </div>
+
+                <!-- AKShare数据采集 -->
+                <div id="akshare-tab" class="tab-content active">
+                    <div class="form-group">
+                        <label for="data-type">数据类型:</label>
+                        <select id="data-type" onchange="toggleDataSource()">
+                            <option value="stock">股票历史数据</option>
+                            <option value="etf">ETF数据</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="symbol">股票代码:</label>
+                        <input type="text" id="symbol" value="000001" placeholder="例如: 000001">
+                        <div class="form-text">上证指数: 000001, 沪深300: 000300</div>
+                    </div>
+
+                    <div id="stock-date-range">
+                        <div class="form-group">
+                            <label for="start-date">开始日期:</label>
+                            <input type="text" id="start-date" value="20240901" placeholder="YYYYMMDD">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="end-date">结束日期:</label>
+                            <input type="text" id="end-date" value="20240927" placeholder="YYYYMMDD">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="period">数据周期:</label>
+                            <select id="period">
+                                <option value="daily">日线</option>
+                                <option value="weekly">周线</option>
+                                <option value="monthly">月线</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-success" onclick="fetchAkshareData()">
+                        📊 获取AKShare数据
+                    </button>
+                </div>
+
+                <!-- 本地文件加载 -->
+                <div id="local-tab" class="tab-content">
+                    <div class="form-group">
+                        <label for="data-files">选择数据文件:</label>
+                        <select id="data-files">
+                            <option value="">加载中...</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-secondary" onclick="loadLocalFile()">
+                        📁 加载本地文件
+                    </button>
+
+                    <div class="form-group">
+                        <label>数据信息:</label>
+                        <div id="file-info" class="form-text">请选择文件查看信息</div>
+                    </div>
+                </div>
+
+                <!-- R数据分析 -->
+                <div id="analysis-tab" class="tab-content">
+                    <div class="form-group">
+                        <label for="analysis-type">分析类型:</label>
+                        <select id="analysis-type">
+                            <option value="basic">基本统计分析</option>
+                            <option value="technical">技术指标分析</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-warning" onclick="performRAnalysis()">
+                        📈 执行R分析
+                    </button>
+
+                    <div class="form-group">
+                        <label>分析结果:</label>
+                        <div id="analysis-results" class="analysis-results">
+                            分析结果将显示在这里
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 状态显示 -->
+                <div id="status" class="status info">
+                    系统就绪，请选择数据源
+                </div>
+
+                <!-- 预测控制 -->
+                <h2>预测控制</h2>
+                <div class="form-group">
+                    <label for="lookback">历史数据长度:</label>
+                    <input type="number" id="lookback" value="400" min="100" max="1000">
+                </div>
+
+                <div class="form-group">
+                    <label for="pred-len">预测长度:</label>
+                    <input type="number" id="pred-len" value="120" min="10" max="200">
+                </div>
+
+                <button class="btn" onclick="runPrediction()">
+                    🔮 运行预测
+                </button>
+            </div>
+
+            <!-- 图表区域 -->
+            <div class="chart-container">
+                <div id="chart"></div>
+            </div>
+        </div>
+
+        <!-- 数据表格区域 -->
+        <div class="data-section">
+            <h3>数据预览</h3>
+            <div id="data-preview">
+                <p>数据将在这里显示</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentData = null;
+        let currentFile = null;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDataFiles();
+            updateStatus('系统初始化完成', 'success');
+        });
+
+        // 标签切换
+        function switchTab(tabName) {
+            // 隐藏所有标签内容
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 移除所有标签的激活状态
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 显示选中的标签内容
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            // 激活选中的标签
+            event.target.classList.add('active');
+        }
+
+        // 切换数据源显示
+        function toggleDataSource() {
+            const dataType = document.getElementById('data-type').value;
+            const dateRange = document.getElementById('stock-date-range');
+            
+            if (dataType === 'etf') {
+                dateRange.style.display = 'none';
+            } else {
+                dateRange.style.display = 'block';
+            }
+        }
+
+        // 加载数据文件列表
+        function loadDataFiles() {
+            axios.get('/api/data-files')
+                .then(response => {
+                    const select = document.getElementById('data-files');
+                    select.innerHTML = '<option value="">选择数据文件...</option>';
+                    
+                    response.data.forEach(file => {
+                        const option = document.createElement('option');
+                        option.value = file.path;
+                        option.textContent = `${file.name} (${file.size})`;
+                        select.appendChild(option);
+                    });
+                })
+                .catch(error => {
+                    console.error('加载文件列表失败:', error);
+                    updateStatus('加载文件列表失败', 'error');
+                });
+        }
+
+        // 获取AKShare数据
+        function fetchAkshareData() {
+            const dataType = document.getElementById('data-type').value;
+            const symbol = document.getElementById('symbol').value;
+            
+            updateStatus('正在获取数据...', 'info');
+
+            if (dataType === 'stock') {
+                const startDate = document.getElementById('start-date').value;
+                const endDate = document.getElementById('end-date').value;
+                const period = document.getElementById('period').value;
+                
+                axios.post('/api/akshare/stock-data', {
+                    symbol: symbol,
+                    start_date: startDate,
+                    end_date: endDate,
+                    period: period
+                })
+                .then(response => {
+                    if (response.data.success) {
+                        updateStatus('股票数据获取成功', 'success');
+                        loadFileData(response.data.file_path);
+                    } else {
+                        updateStatus('获取失败: ' + response.data.error, 'error');
+                    }
+                })
+                .catch(error => {
+                    updateStatus('请求失败: ' + error.message, 'error');
+                });
+            } else if (dataType === 'etf') {
+                axios.post('/api/akshare/etf-data', {
+                    symbol: symbol
+                })
+                .then(response => {
+                    if (response.data.success) {
+                        updateStatus('ETF数据获取成功', 'success');
+                        loadFileData(response.data.file_path);
+                    } else {
+                        updateStatus('获取失败: ' + response.data.error, 'error');
+                    }
+                })
+                .catch(error => {
+                    updateStatus('请求失败: ' + error.message, 'error');
+                });
+            }
+        }
+
+        // 加载本地文件
+        function loadLocalFile() {
+            const filePath = document.getElementById('data-files').value;
+            if (!filePath) {
+                updateStatus('请选择文件', 'warning');
+                return;
+            }
+            
+            loadFileData(filePath);
+        }
+
+        // 加载文件数据
+        function loadFileData(filePath) {
+            updateStatus('正在加载数据...', 'info');
+            
+            axios.post('/api/load-data', { file_path: filePath })
+                .then(response => {
+                    currentFile = filePath;
+                    
+                    // 显示文件信息
+                    const fileInfo = document.getElementById('file-info');
+                    fileInfo.innerHTML = `
+                        <strong>文件信息:</strong><br>
+                        记录数: ${response.data.rows}<br>
+                        时间范围: ${response.data.start_date} 至 ${response.data.end_date}<br>
+                        时间频率: ${response.data.timeframe}<br>
+                        价格范围: ${response.data.price_range.close.min.toFixed(2)} - ${response.data.price_range.close.max.toFixed(2)}
+                    `;
+                    
+                    updateStatus('数据加载成功', 'success');
+                    
+                    // 加载完整数据用于显示
+                    loadFullData(filePath);
+                })
+                .catch(error => {
+                    updateStatus('加载失败: ' + error.response?.data?.error || error.message, 'error');
+                });
+        }
+
+        // 加载完整数据
+        function loadFullData(filePath) {
+            // 这里可以添加加载完整数据的逻辑
+            // 目前我们只显示基本信息
+            console.log('加载完整数据:', filePath);
+        }
+
+        // 执行R分析
+        function performRAnalysis() {
+            if (!currentFile) {
+                updateStatus('请先加载数据文件', 'warning');
+                return;
+            }
+            
+            const analysisType = document.getElementById('analysis-type').value;
+            
+            updateStatus('正在执行R分析...', 'info');
+            
+            axios.post('/api/r/analysis', {
+                file_path: currentFile,
+                analysis_type: analysisType
+            })
+            .then(response => {
+                if (response.data.success) {
+                    displayAnalysisResults(response.data.results, analysisType);
+                    updateStatus('R分析完成', 'success');
+                } else {
+                    updateStatus('分析失败: ' + response.data.error, 'error');
+                }
+            })
+            .catch(error => {
+                updateStatus('分析请求失败: ' + error.message, 'error');
+            });
+        }
+
+        // 显示分析结果
+        function displayAnalysisResults(results, analysisType) {
+            const resultsDiv = document.getElementById('analysis-results');
+            
+            if (analysisType === 'basic') {
+                resultsDiv.innerHTML = `
+                    <div class="analysis-item">
+                        <strong>基本统计分析</strong><br>
+                        数据统计信息已生成
+                    </div>
+                `;
+            } else if (analysisType === 'technical') {
+                if (results.technical_indicators) {
+                    const indicators = results.technical_indicators;
+                    resultsDiv.innerHTML = `
+                        <div class="analysis-item">
+                            <strong>技术指标分析</strong><br>
+                            5日均线: ${indicators.moving_averages.ma_5?.toFixed(2) || 'N/A'}<br>
+                            20日均线: ${indicators.moving_averages.ma_20?.toFixed(2) || 'N/A'}<br>
+                            RSI: ${indicators.rsi?.toFixed(2) || 'N/A'}
+                        </div>
+                    `;
+                } else {
+                    resultsDiv.innerHTML = '<div class="analysis-item">技术指标计算失败</div>';
+                }
+            }
+        }
+
+        // 运行预测
+        function runPrediction() {
+            if (!currentFile) {
+                updateStatus('请先加载数据文件', 'warning');
+                return;
+            }
+            
+            updateStatus('预测功能开发中...', 'info');
+            // 这里可以添加预测逻辑
+        }
+
+        // 更新状态显示
+        function updateStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+        }
+
+        // 初始化标签切换
+        toggleDataSource();
+    </script>
+</body>
+</html>

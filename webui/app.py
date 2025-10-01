@@ -14,6 +14,21 @@ warnings.filterwarnings('ignore')
 # Add project root directory to path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+# 导入本地模型配置
+try:
+    from local_models_config import LOCAL_MODEL_CONFIG, get_local_model_config, check_model_available, AVAILABLE_MODELS
+    LOCAL_MODELS_AVAILABLE = len(AVAILABLE_MODELS) > 0
+    print(f"✅ 本地模型配置加载成功，可用模型: {AVAILABLE_MODELS}")
+except ImportError:
+    try:
+        from local_model_config import LOCAL_MODEL_CACHE, check_model_exists_locally, get_local_model_path
+        LOCAL_MODELS_AVAILABLE = len(LOCAL_MODEL_CACHE) > 0
+        print(f"✅ 使用缓存模型配置，可用模型: {list(LOCAL_MODEL_CACHE.keys()) if LOCAL_MODEL_CACHE else '无'}")
+    except ImportError:
+        LOCAL_MODEL_CACHE = {}
+        LOCAL_MODELS_AVAILABLE = False
+        print("⚠️ 本地模型配置文件未找到，将使用在线模型")
+
 try:
     from model import Kronos, KronosTokenizer, KronosPredictor
     MODEL_AVAILABLE = True
@@ -635,27 +650,63 @@ def load_model():
         data = request.get_json()
         model_key = data.get('model_key', 'kronos-small')
         device = data.get('device', 'cpu')
+        use_local = data.get('use_local', True)  # 默认使用本地模型
         
         if model_key not in AVAILABLE_MODELS:
             return jsonify({'error': f'Unsupported model: {model_key}'}), 400
         
         model_config = AVAILABLE_MODELS[model_key]
+        model_id = model_config['model_id']
+        tokenizer_id = model_config['tokenizer_id']
         
-        # Load tokenizer and model
-        tokenizer = KronosTokenizer.from_pretrained(model_config['tokenizer_id'])
-        model = Kronos.from_pretrained(model_config['model_id'])
+        # 检查是否使用本地模型
+        load_source = "在线下载"
+        if use_local and LOCAL_MODELS_AVAILABLE:
+            try:
+                # 尝试使用新的本地模型配置
+                local_info = get_local_model_config(model_id)
+                if local_info['found']:
+                    # 使用本地模型
+                    tokenizer = KronosTokenizer.from_pretrained(local_info['tokenizer_path'])
+                    model = Kronos.from_pretrained(local_info['model_path'])
+                    load_source = "本地模型"
+                    print(f"✅ 使用本地模型加载: {model_config['name']}")
+                else:
+                    # 本地模型不存在，使用在线模型
+                    tokenizer = KronosTokenizer.from_pretrained(tokenizer_id)
+                    model = Kronos.from_pretrained(model_id)
+                    print(f"ℹ️ 本地模型未找到，使用在线模型: {model_config['name']}")
+            except (NameError, AttributeError):
+                # 回退到旧的本地模型配置
+                local_info = get_local_model_path(model_id)
+                if local_info['found']:
+                    # 使用本地模型
+                    tokenizer = KronosTokenizer.from_pretrained(local_info['tokenizer_path'])
+                    model = Kronos.from_pretrained(local_info['model_path'])
+                    load_source = "本地缓存"
+                    print(f"✅ 使用本地缓存模型加载: {model_config['name']}")
+                else:
+                    # 本地模型不存在，使用在线模型
+                    tokenizer = KronosTokenizer.from_pretrained(tokenizer_id)
+                    model = Kronos.from_pretrained(model_id)
+                    print(f"ℹ️ 本地缓存模型未找到，使用在线模型: {model_config['name']}")
+        else:
+            # 使用在线模型
+            tokenizer = KronosTokenizer.from_pretrained(tokenizer_id)
+            model = Kronos.from_pretrained(model_id)
         
         # Create predictor
         predictor = KronosPredictor(model, tokenizer, device=device, max_context=model_config['context_length'])
         
         return jsonify({
             'success': True,
-            'message': f'Model loaded successfully: {model_config["name"]} ({model_config["params"]}) on {device}',
+            'message': f'Model loaded successfully: {model_config["name"]} ({model_config["params"]}) on {device} [{load_source}]',
             'model_info': {
                 'name': model_config['name'],
                 'params': model_config['params'],
                 'context_length': model_config['context_length'],
-                'description': model_config['description']
+                'description': model_config['description'],
+                'load_source': load_source
             }
         })
         
@@ -674,6 +725,28 @@ def get_available_models():
 def get_model_status():
     """Get model status"""
     if MODEL_AVAILABLE:
+        # 获取本地模型信息
+        local_models_info = {}
+        if LOCAL_MODELS_AVAILABLE:
+            for model_key, model_config in AVAILABLE_MODELS.items():
+                model_id = model_config['model_id']
+                try:
+                    # 尝试使用新的本地模型配置
+                    local_info = get_local_model_config(model_id)
+                    local_models_info[model_key] = {
+                        'available_locally': local_info['found'],
+                        'model_path': local_info.get('model_path') if local_info['found'] else None,
+                        'tokenizer_path': local_info.get('tokenizer_path') if local_info['found'] else None
+                    }
+                except (NameError, AttributeError):
+                    # 回退到旧的本地模型配置
+                    local_info = get_local_model_path(model_id)
+                    local_models_info[model_key] = {
+                        'available_locally': local_info['found'],
+                        'model_path': local_info.get('model_path') if local_info['found'] else None,
+                        'tokenizer_path': local_info.get('tokenizer_path') if local_info['found'] else None
+                    }
+        
         if predictor is not None:
             return jsonify({
                 'available': True,
@@ -682,19 +755,25 @@ def get_model_status():
                 'current_model': {
                     'name': predictor.model.__class__.__name__,
                     'device': str(next(predictor.model.parameters()).device)
-                }
+                },
+                'local_models_available': LOCAL_MODELS_AVAILABLE,
+                'local_models_info': local_models_info
             })
         else:
             return jsonify({
                 'available': True,
                 'loaded': False,
-                'message': 'Kronos model available but not loaded'
+                'message': 'Kronos model available but not loaded',
+                'local_models_available': LOCAL_MODELS_AVAILABLE,
+                'local_models_info': local_models_info
             })
     else:
         return jsonify({
             'available': False,
             'loaded': False,
-            'message': 'Kronos model library not available, please install related dependencies'
+            'message': 'Kronos model library not available, please install related dependencies',
+            'local_models_available': False,
+            'local_models_info': {}
         })
 
 if __name__ == '__main__':

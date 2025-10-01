@@ -1,0 +1,127 @@
+{
+  "timestamp": "2025-09-27T02:39:27.711103",
+  "system_resources": {
+    "memory": {
+      "total": 47,
+      "available": 35,
+      "percent": 26.8,
+      "status": "normal"
+    },
+    "disk": {
+      "total": 1855,
+      "free": 993,
+      "percent": 46.42903196223074,
+      "status": "normal"
+    },
+    "cpu": {
+      "percent": 14.0,
+      "status": "normal"
+    }
+  },
+  "model_files": {
+    "Kronos-mini": {
+      "status": "complete",
+      "files": {
+        "config.json": 225,
+        "model.safetensors": 16440776
+      },
+      "total_size": 15
+    },
+    "Kronos-small": {
+      "status": "complete",
+      "files": {
+        "config.json": 228,
+        "model.safetensors": 98980656
+      },
+      "total_size": 94
+    },
+    "Kronos-base": {
+      "status": "complete",
+      "files": {
+        "config.json": 228,
+        "model.safetensors": 409264008
+      },
+      "total_size": 390
+    },
+    "Kronos-Tokenizer-base": {
+      "status": "complete",
+      "files": {
+        "config.json": 301,
+        "model.safetensors": 15842368
+      },
+      "total_size": 15
+    }
+  },
+  "data_files": {
+    "588000.csv": {
+      "status": "missing"
+    },
+    "588000.json": {
+      "status": "missing"
+    },
+    "588000_webui_format.json": {
+      "status": "valid",
+      "size": 309069,
+      "records": "N/A"
+    }
+  },
+  "standalone_model_test": {
+    "status": "success",
+    "tokenizer_status": "success",
+    "load_time": 0.03,
+    "memory_usage": {
+      "rss": 385,
+      "vms": 1071,
+      "percent": 0.7864573125603692
+    }
+  },
+  "webui_test": {
+    "status": "running",
+    "pid": 3456,
+    "server_test": {
+      "responsive": true,
+      "status_code": 502,
+      "retry_count": 0,
+      "response_time": 0
+    },
+    "endpoint_tests": {
+      "/": {
+        "status": "error",
+        "status_code": 502,
+        "response_time": 0.21,
+        "description": "主页",
+        "error_content": ""
+      },
+      "/api/available-models": {
+        "status": "error",
+        "status_code": 502,
+        "response_time": 0.22,
+        "description": "可用模型列表",
+        "error_content": ""
+      },
+      "/api/model-status": {
+        "status": "error",
+        "status_code": 502,
+        "response_time": 0.21,
+        "description": "模型状态",
+        "error_content": ""
+      },
+      "/api/data-files": {
+        "status": "error",
+        "status_code": 502,
+        "response_time": 0.22,
+        "description": "数据文件列表",
+        "error_content": ""
+      }
+    },
+    "model_test": {
+      "status": "api_error",
+      "error": "模型状态API返回状态码: 502"
+    },
+    "memory_usage": {
+      "rss": 385,
+      "vms": 1071,
+      "percent": 0.7873104760987429
+    }
+  }
+}
